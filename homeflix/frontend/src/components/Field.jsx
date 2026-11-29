@@ -9,6 +9,7 @@ import './Field.css'
  * @param {string} [props.error] Message d'erreur ; passe le champ en `aria-invalid`.
  * @param {string} [props.hint] Aide affichée sous le champ.
  * @param {boolean} [props.required] Ajoute `required` et un astérisque.
+ * @param {boolean} [props.requiredMark] `false` retire l'astérisque d'un champ obligatoire (formulaire où tous les champs le sont).
  * @param {boolean} [props.disabled] Désactive le champ.
  * @param {string} [props.type] Type de l'input (`text`, `email`, `password`…).
  * @param {boolean} [props.multiline] Zone de texte sur plusieurs lignes (`<textarea>`) au lieu d'un `<input>` ; `rows` règle sa hauteur.
@@ -19,6 +20,7 @@ export default function Field({
   error,
   hint,
   required = false,
+  requiredMark = true,
   disabled = false,
   type = 'text',
   multiline = false,
@@ -37,7 +39,7 @@ export default function Field({
     <div className={`field ${error ? 'field--error' : ''} ${className}`.trim()}>
       <label className="field__label" htmlFor={inputId}>
         {label}
-        {required && <span aria-hidden="true"> *</span>}
+        {required && requiredMark && <span aria-hidden="true"> *</span>}
       </label>
       <Control
         id={inputId}

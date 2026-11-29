@@ -11,6 +11,7 @@ import DownloadsPanel, { isActiveDownload } from '@/features/admin/DownloadsPane
 import RightsModal from '@/features/admin/RightsModal'
 import usePolling from '@/features/admin/usePolling'
 import { pageFromParams } from '@/features/catalogue/CataloguePage'
+import { mediaPath } from '@/features/catalogue/paths'
 import { acknowledgeRights, cancelDownload, getRightsNotice, listCatalogue, listDownloads, startDownload } from '@/services/acquisition'
 import { isAbortError } from '@/services/api'
 import '@/features/admin/AcquisitionPage.css'
@@ -209,7 +210,7 @@ export default function AcquisitionPage() {
           {entry.libraryMediaId && (
             <>
               {' · '}
-              <Link to={`/media/${encodeURIComponent(entry.libraryMediaId)}`} aria-label={`Voir ${entry.title} dans la bibliothèque`}>
+              <Link to={mediaPath(entry.libraryMediaId)} aria-label={`Voir ${entry.title} dans la bibliothèque`}>
                 Voir
               </Link>
             </>

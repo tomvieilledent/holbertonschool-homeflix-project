@@ -13,8 +13,9 @@ import './Modal.css'
  * @param {string} props.title Titre (nom accessible de la boîte de dialogue).
  * @param {React.ReactNode} props.children Contenu.
  * @param {React.ReactNode} [props.actions] Boutons d'action en pied de modale.
+ * @param {boolean} [props.wide] Fenêtre large, pour un contenu illustré.
  */
-export default function Modal({ open, onClose, title, children, actions }) {
+export default function Modal({ open, onClose, title, children, actions, wide = false }) {
   const dialogRef = useRef(null)
   const onCloseRef = useRef(onClose)
   const titleId = useId()
@@ -78,7 +79,7 @@ export default function Modal({ open, onClose, title, children, actions }) {
     >
       <div
         ref={dialogRef}
-        className="modal"
+        className={wide ? 'modal modal--wide' : 'modal'}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

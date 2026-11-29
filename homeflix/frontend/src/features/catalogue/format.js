@@ -14,6 +14,13 @@ export function formatDuration(seconds) {
 }
 
 /**
+ * Ligne d'informations d'un film : « 2008 · Animation, Comédie · 10 min ». Les informations inconnues sont omises.
+ * @param {{year?: number|null, genres?: string[], durationSeconds?: number|null}} media
+ */
+export const formatMeta = ({ year, genres = [], durationSeconds }) =>
+  [year, genres.join(', '), formatDuration(durationSeconds)].filter(Boolean).join(' · ')
+
+/**
  * Action de lecture proposée d'après la progression du profil : « Lecture », « Reprendre à 5:12 » ou « Revoir ».
  * @param {{state?: string, positionSeconds?: number}|null|undefined} progress
  * @returns {{label: string, startAt: number}} Libellé du bouton et position de départ en secondes.

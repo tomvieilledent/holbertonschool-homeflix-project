@@ -65,7 +65,7 @@ describe('focus clavier', () => {
     const actor = user()
     openApp('/catalogue')
     const [movie] = journey.db.media
-    const card = await screen.findByRole('link', { name: new RegExp(movie.title) })
+    const card = await screen.findByRole('link', { name: new RegExp(`^${movie.title}`) }) // pas « Lecture : … »
     card.focus()
     await actor.keyboard('{Enter}')
     await screen.findByRole('heading', { level: 1, name: movie.title })
@@ -112,7 +112,7 @@ describe('focus clavier', () => {
   it('ferme le menu du compte quand on le quitte avec la touche Tab', async () => {
     const actor = user()
     openApp('/')
-    const toggle = await screen.findByRole('button', { name: /^admin/ })
+    const toggle = await screen.findByRole('button', { name: /^Menu du profil/ })
     toggle.focus()
     await actor.keyboard('{Enter}')
     screen.getByRole('button', { name: 'Se déconnecter' }).focus()

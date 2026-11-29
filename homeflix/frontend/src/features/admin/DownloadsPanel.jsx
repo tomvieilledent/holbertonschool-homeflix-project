@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Button from '@/components/Button'
 import ConfirmModal from '@/components/ConfirmModal'
 import DataTable from '@/components/DataTable'
+import { mediaPath } from '@/features/catalogue/paths'
 import { downloadFailureMessage } from '@/services/errorMessages'
 import '@/features/admin/DownloadsPanel.css'
 
@@ -77,7 +78,7 @@ export default function DownloadsPanel({ downloads, stalled, onResume, onCancel 
             </Button>
           )}
           {download.state === 'COMPLETED' && download.libraryMediaId && (
-            <Link to={`/media/${encodeURIComponent(download.libraryMediaId)}`} aria-label={`Voir dans la bibliothèque : ${download.title}`}>
+            <Link to={mediaPath(download.libraryMediaId)} aria-label={`Voir dans la bibliothèque : ${download.title}`}>
               Voir dans la bibliothèque
             </Link>
           )}

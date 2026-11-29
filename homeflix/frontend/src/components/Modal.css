@@ -19,6 +19,10 @@
   box-shadow: var(--shadow-md);
 }
 
+.modal--wide {
+  width: min(48rem, 100%);
+}
+
 .modal:focus {
   outline: none;
 }
@@ -42,7 +46,7 @@
   background: transparent;
   color: var(--color-text);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: 1.5rem;
   cursor: pointer;
 }

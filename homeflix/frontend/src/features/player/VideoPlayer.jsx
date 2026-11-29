@@ -11,6 +11,9 @@ const VOLUME_STEP = 0.1
 /**
  * Lecteur vidéo à contrôles personnalisés, utilisables au clavier et annoncés aux lecteurs d'écran.
  *
+ * La lecture démarre d'elle-même. Un navigateur peut le refuser (page ouverte ou rechargée sans aucun clic) : la
+ * vidéo reste alors en pause, avec le bouton « Lire ».
+ *
  * Raccourcis (le lecteur doit avoir le focus) : Espace ou K lecture/pause, ← → ±5 s, J L ±10 s,
  * ↑ ↓ volume, M muet, F plein écran. Les curseurs de position et de volume gardent leurs flèches natives.
  * Le déplacement dans la vidéo (seek) repose sur HTTP Range côté serveur : on positionne `currentTime`.
@@ -134,6 +137,7 @@ export default function VideoPlayer({ src, startAt = 0, label = 'Lecteur vidéo'
           className="player__video"
           src={src}
           preload="metadata"
+          autoPlay
           playsInline
           onClick={togglePlay}
           onLoadedMetadata={(event) => {
@@ -227,6 +231,7 @@ export default function VideoPlayer({ src, startAt = 0, label = 'Lecteur vidéo'
         {canFullscreen && (
           <Button
             variant="ghost"
+            className="player__fullscreen"
             aria-label={fullscreen ? 'Quitter le plein écran' : 'Plein écran'}
             aria-pressed={fullscreen}
             aria-keyshortcuts="f"

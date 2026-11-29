@@ -84,9 +84,12 @@ export async function goTo(actor, name) {
   await actor.click(within(navigation).getByRole('link', { name }))
 }
 
-/** Change de profil par le menu du compte. */
-export async function switchProfile(actor, name, username = 'famille') {
-  await actor.click(screen.getByRole('button', { name: new RegExp(username) }))
+/** Bouton de l'en-tête portant l'image du profil actif. */
+export const profileMenu = () => screen.findByRole('button', { name: /^Menu du profil/ })
+
+/** Change de profil par le menu du profil. */
+export async function switchProfile(actor, name) {
+  await actor.click(await profileMenu())
   await actor.click(screen.getByRole('link', { name: 'Changer de profil' }))
   await chooseProfile(actor, name)
 }
@@ -96,7 +99,7 @@ export const cardOf = (title) => screen.getByRole('heading', { level: 3, name: t
 
 /** Ouvre la fiche d'un film à partir d'une carte. */
 export async function openDetail(actor, title) {
-  await actor.click(within(cardOf(title)).getByRole('link', { name: new RegExp(title) }))
+  await actor.click(within(cardOf(title)).getByRole('link', { name: new RegExp(`^${title}`) })) // pas « Lecture : … »
   await screen.findByRole('heading', { level: 1, name: title })
 }
 
@@ -106,7 +109,7 @@ export async function openDetail(actor, title) {
  */
 export async function loadVideo(duration) {
   const video = await waitFor(() => {
-    const element = document.querySelector('video')
+    const element = document.querySelector('.player__video') // pas l'image fixe de « À la une »
     expect(element).not.toBeNull()
     return element
   })

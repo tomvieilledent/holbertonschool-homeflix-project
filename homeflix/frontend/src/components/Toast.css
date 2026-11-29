@@ -35,7 +35,7 @@
   background: transparent;
   color: var(--color-text);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;

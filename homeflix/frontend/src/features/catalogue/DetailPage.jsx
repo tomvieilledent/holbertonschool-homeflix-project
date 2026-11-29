@@ -5,7 +5,8 @@ import '@/components/Button.css'
 import ErrorState from '@/components/ErrorState'
 import Skeleton from '@/components/Skeleton'
 import AvailabilityBadge from '@/features/catalogue/AvailabilityBadge'
-import { formatDuration, playAction } from '@/features/catalogue/format'
+import { formatMeta, playAction } from '@/features/catalogue/format'
+import { watchPath } from '@/features/catalogue/paths'
 import Poster from '@/features/catalogue/Poster'
 import { useFavourites } from '@/features/favourites/favouritesContext'
 import '@/features/catalogue/DetailPage.css'
@@ -87,11 +88,10 @@ export default function DetailPage() {
   }
   if (media === null) return <DetailSkeleton />
 
-  const { title, description, posterUrl, genres, year, durationSeconds, availability } = media
-  const meta = [year, genres.join(', '), formatDuration(durationSeconds)].filter(Boolean).join(' · ')
+  const { title, description, posterUrl, availability } = media
+  const meta = formatMeta(media)
   const play = playAction(progress)
   const playable = availability === 'AVAILABLE'
-  const watchUrl = `/watch/${encodeURIComponent(mediaId)}` // le lecteur reprend à la position enregistrée
 
   return (
     <article className="detail">
@@ -119,7 +119,7 @@ export default function DetailPage() {
 
           <div className="detail__actions">
             {playable ? (
-              <Link className="btn btn--primary" to={watchUrl}>
+              <Link className="btn btn--primary" to={watchPath(mediaId)}>
                 {play.label}
               </Link>
             ) : (

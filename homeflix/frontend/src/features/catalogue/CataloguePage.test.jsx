@@ -11,6 +11,7 @@ import CataloguePage, {
   PAGE_SIZE,
   pageFromParams,
 } from '@/features/catalogue/CataloguePage'
+import { sortFromParams } from '@/features/catalogue/sort'
 import { AuthContext } from '@/features/auth/authContext'
 import ProfileScope from '@/features/favourites/ProfileScope'
 
@@ -160,6 +161,13 @@ describe('filtersFromParams et catalogueUrl', () => {
     expect(filtersFromParams(new URLSearchParams(''))).toEqual({ q: '', genre: '' })
   })
 
+  it('ne retient de l’URL qu’un tri accepté par le serveur', () => {
+    expect(sortFromParams(new URLSearchParams('sort=title,asc'))).toBe('title,asc')
+    expect(sortFromParams(new URLSearchParams('sort=year,desc'))).toBe('year,desc')
+    expect(sortFromParams(new URLSearchParams('sort=durée,asc'))).toBe('')
+    expect(sortFromParams(new URLSearchParams(''))).toBe('')
+  })
+
   it('garde la recherche et le genre dans l’URL d’une page', () => {
     const params = new URLSearchParams('q=sintel&genre=Animation&page=2')
     expect(catalogueUrl(params, 3)).toBe('/catalogue?q=sintel&genre=Animation&page=3')
@@ -275,6 +283,43 @@ describe('CataloguePage : recherche et filtres', () => {
     await user.type(input(), 'Film 4')
     await screen.findByText('6 résultats')
     expect(input()).toHaveFocus()
+  })
+
+  it('trie tout de suite, revient à la première page et écrit le tri dans l’URL', async () => {
+    const user = userEvent.setup()
+    const router = renderCatalogue('/catalogue?page=2')
+    await screen.findByRole('heading', { level: 3, name: 'Film 21' })
+    const select = screen.getByRole('combobox', { name: 'Trier par' })
+    expect(select).toHaveValue('')
+    expect(mediaCalls()[0]).not.toContain('sort=') // le serveur applique son tri par défaut
+
+    await user.selectOptions(select, 'Titre (A à Z)')
+
+    await waitFor(() => expect(mediaCalls().at(-1)).toContain('sort=title%2Casc'))
+    expect(mediaCalls().at(-1)).toContain('page=0')
+    expect(router.state.location.search).toBe('?sort=title%2Casc')
+    expect(screen.queryByText(/résultat/)).not.toBeInTheDocument() // un tri ne filtre rien
+  })
+
+  it('garde le tri quand on efface la recherche, et ignore un tri inconnu', async () => {
+    const user = userEvent.setup()
+    const router = renderCatalogue('/catalogue?q=zzz&sort=year,desc')
+    await user.click(await screen.findByRole('button', { name: 'Effacer la recherche et les filtres' }))
+    await screen.findByRole('heading', { level: 3, name: 'Film 01' })
+    expect(router.state.location.search).toBe('?sort=year%2Cdesc')
+    expect(screen.getByRole('combobox', { name: 'Trier par' })).toHaveValue('year,desc')
+
+    await router.navigate('/catalogue?sort=n-importe-quoi')
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Trier par' })).toHaveValue(''))
+    expect(mediaCalls().at(-1)).not.toContain('sort=')
+  })
+
+  it('place le focus dans la recherche quand on arrive par le bouton « Rechercher »', async () => {
+    const router = renderCatalogue()
+    await screen.findByRole('heading', { level: 3, name: 'Film 01' })
+    expect(input()).not.toHaveFocus()
+    await router.navigate('/catalogue', { state: { focusSearch: true } })
+    await waitFor(() => expect(input()).toHaveFocus())
   })
 
   it('reste utilisable sans le sélecteur de genre quand la liste des genres échoue', async () => {

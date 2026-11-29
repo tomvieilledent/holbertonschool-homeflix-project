@@ -3,8 +3,8 @@
   flex: none;
   place-items: center;
   border-radius: var(--radius-full);
-  background: var(--color-secondary);
-  color: var(--color-on-secondary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-weight: var(--font-weight-medium);
 }
 

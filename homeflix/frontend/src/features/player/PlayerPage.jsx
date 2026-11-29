@@ -4,6 +4,7 @@ import Button from '@/components/Button'
 import ErrorState from '@/components/ErrorState'
 import Spinner from '@/components/Spinner'
 import { playAction } from '@/features/catalogue/format'
+import { mediaPath } from '@/features/catalogue/paths'
 import { resolvePlaybackFailure } from '@/features/player/playbackErrors'
 import useProgressSaver from '@/features/player/useProgressSaver'
 import VideoPlayer from '@/features/player/VideoPlayer'
@@ -103,7 +104,7 @@ export default function PlayerPage() {
   }
 
   const back = (
-    <Link className="touch-link" to={`/media/${encodeURIComponent(mediaId)}`}>
+    <Link className="touch-link" to={mediaPath(mediaId)}>
       Retour à la fiche
     </Link>
   )

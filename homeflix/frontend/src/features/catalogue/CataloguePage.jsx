@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import Button from '@/components/Button'
 import EmptyState from '@/components/EmptyState'
 import ErrorState from '@/components/ErrorState'
@@ -7,6 +7,7 @@ import Pagination from '@/components/Pagination'
 import CatalogueFilters from '@/features/catalogue/CatalogueFilters'
 import EmptyLibrary from '@/features/catalogue/EmptyLibrary'
 import GridSkeleton from '@/features/catalogue/GridSkeleton'
+import { sortFromParams } from '@/features/catalogue/sort'
 import FavouriteCard from '@/features/favourites/FavouriteCard'
 import '@/features/catalogue/CataloguePage.css'
 import { isAbortError } from '@/services/api'
@@ -26,7 +27,7 @@ export const filtersFromParams = (params) => ({
   genre: params.get('genre') ?? '',
 })
 
-/** URL du catalogue pour une page, en gardant la recherche et le genre : tout est partageable. */
+/** URL du catalogue pour une page, en gardant la recherche, le genre et le tri : tout est partageable. */
 export function catalogueUrl(params, page) {
   const next = new URLSearchParams(params)
   if (page <= 1) next.delete('page')
@@ -36,14 +37,16 @@ export function catalogueUrl(params, page) {
 }
 
 /**
- * Catalogue : grille paginée des médias (`GET /media`), avec recherche par titre et filtre par genre.
- * Page, recherche et genre sont dans l'URL : liens, retour arrière et rechargement fonctionnent, et les
+ * Catalogue : grille paginée des médias (`GET /media`), avec recherche par titre, filtre par genre et tri.
+ * Page, recherche, genre et tri sont dans l'URL : liens, retour arrière et rechargement fonctionnent, et les
  * filtres se partagent. Une requête devenue inutile (nouvelle frappe, autre page) est annulée.
  */
 export default function CataloguePage() {
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
   const page = pageFromParams(params)
   const { q, genre } = filtersFromParams(params)
+  const sort = sortFromParams(params)
   const filtered = Boolean(q || genre)
   const [data, setData] = useState(null) // null = chargement
   const [error, setError] = useState(null)
@@ -55,7 +58,7 @@ export default function CataloguePage() {
     (signal) => {
       setError(null)
       setData(null)
-      listMedia({ page: page - 1, size: PAGE_SIZE, q, genre }, signal)
+      listMedia({ page: page - 1, size: PAGE_SIZE, q, genre, sort }, signal)
         .then((result) => {
           if (!signal?.aborted) setData(result) // une réponse périmée ne remplace jamais la dernière
         })
@@ -63,7 +66,7 @@ export default function CataloguePage() {
           if (!isAbortError(failure) && !signal?.aborted) setError(failure)
         })
     },
-    [page, q, genre],
+    [page, q, genre, sort],
   )
 
   useEffect(() => {
@@ -105,7 +108,8 @@ export default function CataloguePage() {
       { replace },
     )
 
-  const clearFilters = () => setParams({}, { replace: true })
+  // Le tri n'est pas un filtre : l'effacement le garde.
+  const clearFilters = () => setParams(sort ? { sort } : {}, { replace: true })
 
   let content
   if (error) {
@@ -159,9 +163,12 @@ export default function CataloguePage() {
         Catalogue
       </h1>
       <CatalogueFilters
+        focusRequest={location.state?.focusSearch ? location.key : null}
         query={q}
         genre={genre}
         genres={genres}
+        sort={sort}
+        onSortChange={(value) => setFilter('sort', value)}
         onQueryChange={(value) => setFilter('q', value, { replace: true })}
         onGenreChange={(value) => setFilter('genre', value)}
       />

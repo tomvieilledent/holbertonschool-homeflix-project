@@ -1,3 +1,15 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-main,
+.bare-layout {
+  flex: 1 0 auto;
+}
+
 .skip-link {
   position: fixed;
   top: var(--space-2);
@@ -17,12 +29,23 @@
 }
 
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
   display: flex;
   align-items: center;
   gap: var(--space-5);
   padding: var(--space-3) var(--space-5);
-  background: var(--color-surface);
+  background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
+}
+
+/* L'en-tête reste en haut de l'écran pendant le défilement, sur tous les appareils. Un élément qui reçoit le focus
+   n'est pas caché dessous. */
+html {
+  --header-offset: 5.5rem;
+
+  scroll-padding-top: var(--header-offset);
 }
 
 .app-header__logo {
@@ -35,7 +58,7 @@
 .app-nav {
   display: flex;
   flex: 1;
-  gap: var(--space-4);
+  gap: var(--space-1);
   font-family: var(--font-nav);
   font-weight: var(--font-weight-medium);
 }
@@ -44,13 +67,22 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  border-bottom: 2px solid transparent;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-full);
   color: var(--color-text);
   text-decoration: none;
 }
 
+/* Les icônes accompagnent les noms sur téléphone seulement. */
+.app-nav__icon {
+  display: none;
+}
+
+/* Page courante : une pastille cerclée de l'orange de la charte, en gras pour ne pas compter sur la seule couleur. */
 .app-nav a[aria-current='page'] {
-  border-bottom-color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+  font-weight: var(--font-weight-bold);
 }
 
 .app-main {
@@ -62,18 +94,43 @@
   outline: none;
 }
 
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .profile-menu {
   position: relative;
 }
 
-.profile-menu__toggle,
+.profile-menu__toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.profile-menu__name {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
 .profile-menu__panel button {
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
   background: transparent;
   color: var(--color-text);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-base);
   text-align: left;
   cursor: pointer;
@@ -90,14 +147,32 @@
   padding: var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
 }
 
 .profile-menu__panel a {
   padding: var(--space-3);
+  border-radius: var(--radius-full);
   color: var(--color-text);
   text-decoration: none;
+}
+
+/* Survol des boutons de l'en-tête (souris seulement : au toucher, il resterait affiché). */
+@media (hover: hover) {
+  .app-nav a:hover,
+  .app-header .icon-button:hover {
+    background: var(--color-surface);
+  }
+
+  .profile-menu__toggle:hover {
+    box-shadow: 0 0 0 3px var(--color-primary);
+  }
+
+  .profile-menu__panel a:hover,
+  .profile-menu__panel button:hover {
+    background: var(--color-bg);
+  }
 }
 
 .bare-layout {
@@ -114,11 +189,13 @@
   min-height: 50vh;
 }
 
-/* Téléphone en portrait : la navigation passe en barre fixe en bas de l'écran, l'en-tête garde le logo et le menu du
-   compte. En paysage (560 px et plus), l'en-tête suffit et la hauteur reste au contenu. */
+/* Téléphone en portrait : la navigation devient une boîte flottante, fixe et centrée en bas de l'écran ; l'en-tête
+   garde le logo, la recherche, le thème et le profil. En paysage (560 px et plus), la navigation est dans l'en-tête. */
 @media (max-width: 34.99rem) {
-  /* Un élément qui reçoit le focus n'est pas caché sous la barre. */
+  /* Un élément qui reçoit le focus n'est pas caché sous la boîte ; l'en-tête est ici un peu moins haut. */
   html {
+    --header-offset: 4.5rem;
+
     scroll-padding-bottom: var(--bottom-nav-height);
   }
 
@@ -126,34 +203,58 @@
     justify-content: space-between;
     gap: var(--space-3);
     padding: var(--space-2) var(--space-4);
+    background: var(--color-surface);
   }
 
   .app-nav {
     position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+    left: 50%;
     z-index: 40;
-    gap: 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    flex: none;
+    width: max-content;
+    max-width: calc(100% - var(--space-4));
+    padding: var(--space-1);
     background: var(--color-surface);
-    border-top: 1px solid var(--color-border);
-    font-size: var(--text-sm);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-md);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption-lh);
+    transform: translateX(-50%);
   }
 
   .app-nav a {
     flex: 1 1 auto;
+    flex-direction: column;
     justify-content: center;
-    min-height: var(--bottom-nav-height);
-    border-bottom-width: 3px;
+    gap: 2px;
+    min-width: 4rem;
+    min-height: 3.25rem;
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .app-nav__icon {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .app-nav a[aria-current='page'] {
+    background: var(--color-bg);
+    color: var(--color-link);
+  }
+
+  /* La boîte a déjà le fond « surface » : le survol prend celui de la page. */
+  .app-nav a:hover {
+    background: var(--color-bg);
   }
 
   .app-main {
     padding: var(--space-4);
-    padding-bottom: calc(var(--bottom-nav-height) + var(--space-5) + env(safe-area-inset-bottom));
   }
 
-  /* Les notifications s'affichent au-dessus de la barre. */
+  /* Les notifications s'affichent au-dessus de la boîte. */
   .toast-region {
     bottom: calc(var(--bottom-nav-height) + var(--space-3) + env(safe-area-inset-bottom));
   }

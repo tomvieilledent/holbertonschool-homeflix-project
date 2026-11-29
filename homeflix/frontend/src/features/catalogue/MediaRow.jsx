@@ -2,9 +2,9 @@ import { Children, useId } from 'react'
 import '@/features/catalogue/MediaRow.css'
 
 /**
- * Rangée horizontale de cartes (accueil, catalogue). Les enfants sont les cartes : chacune est un lien
- * focalisable, donc Tab fait défiler la rangée au clavier, et un écran tactile ou une souris la font
- * défiler normalement. Le titre nomme la rangée pour les lecteurs d'écran.
+ * Section de cartes (accueil). Sur téléphone, la rangée défile horizontalement sans barre de défilement (au doigt,
+ * ou au clavier : Tab amène la carte à l'écran) ; sur tablette et ordinateur, les cartes passent à la ligne. Le titre
+ * nomme la section pour les lecteurs d'écran.
  * @param {object} props
  * @param {string} props.title
  * @param {React.ReactNode} props.children Cartes de la rangée.
