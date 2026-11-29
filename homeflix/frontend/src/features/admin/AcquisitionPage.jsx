@@ -7,13 +7,14 @@ import ErrorState from '@/components/ErrorState'
 import Pagination from '@/components/Pagination'
 import Skeleton from '@/components/Skeleton'
 import { formatBytes, safeHttpUrl } from '@/features/admin/acquisitionFormat'
-import DownloadsPanel, { isActiveDownload } from '@/features/admin/DownloadsPanel'
+import DownloadsPanel from '@/features/admin/DownloadsPanel'
+import { isActiveDownload } from '@/features/admin/downloadStates'
 import RightsModal from '@/features/admin/RightsModal'
 import usePolling from '@/features/admin/usePolling'
-import { pageFromParams } from '@/features/catalogue/CataloguePage'
+import { pageFromParams } from '@/features/catalogue/catalogueParams'
 import { mediaPath } from '@/features/catalogue/paths'
 import { acknowledgeRights, cancelDownload, getRightsNotice, listCatalogue, listDownloads, startDownload } from '@/services/acquisition'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import '@/features/admin/AcquisitionPage.css'
 
 const PAGE_SIZE = 20
@@ -61,8 +62,14 @@ function Proof({ entry }) {
 export default function AcquisitionPage() {
   const [params] = useSearchParams()
   const page = pageFromParams(params)
-  const [data, setData] = useState(null) // { catalogue, notice } ; null = chargement
-  const [error, setError] = useState(null)
+  const fetchPage = useCallback(
+    (signal) =>
+      Promise.all([listCatalogue({ page: page - 1, size: PAGE_SIZE }, signal), getRightsNotice(signal)]).then(
+        ([catalogue, rights]) => ({ catalogue, rights }),
+      ),
+    [page],
+  )
+  const { data, error, reload, refresh, setData } = useResource(fetchPage) // data null = chargement
   const [dialog, setDialog] = useState(null) // { entry }
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
@@ -74,31 +81,13 @@ export default function AcquisitionPage() {
     maxFailures: DOWNLOADS_MAX_FAILURES,
   })
 
-  const load = useCallback(
-    (signal) => {
-      setError(null)
-      Promise.all([listCatalogue({ page: page - 1, size: PAGE_SIZE }, signal), getRightsNotice(signal)])
-        .then(([catalogue, rights]) => setData({ catalogue, rights }))
-        .catch((failure) => {
-          if (!isAbortError(failure)) setError(failure)
-        })
-    },
-    [page],
-  )
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
-
   // Quand le dernier transfert actif se termine, le catalogue change (« Dans la bibliothèque ») : on le relit.
   const activeCount = downloads.data?.items.filter(isActiveDownload).length ?? 0
   const previousActive = useRef(0)
   useEffect(() => {
-    if (previousActive.current > 0 && activeCount === 0) load()
+    if (previousActive.current > 0 && activeCount === 0) refresh()
     previousActive.current = activeCount
-  }, [activeCount, load])
+  }, [activeCount, refresh])
 
   /** Relit le rappel (sa version a pu changer) et le met à jour dans l'écran. */
   const refreshRights = async () => {
@@ -119,7 +108,7 @@ export default function AcquisitionPage() {
       downloads.reload().catch(() => {}) // le nouveau téléchargement apparaît tout de suite, et le suivi redémarre
     }
     setNotice(`Téléchargement de « ${entry.title} » lancé.`)
-    load()
+    reload()
   }
 
   /** Annule un téléchargement : son nouvel état s'affiche aussitôt. */
@@ -128,7 +117,7 @@ export default function AcquisitionPage() {
       const updated = await cancelDownload(download.id)
       downloads.setData((current) => ({ ...current, items: current.items.map((item) => (item.id === updated.id ? updated : item)) }))
       setNotice(`Téléchargement de « ${download.title} » annulé.`)
-      load()
+      reload()
     } catch (failure) {
       if (failure.code === 'CONFLICT') {
         downloads.reload().catch(() => {})
@@ -183,11 +172,11 @@ export default function AcquisitionPage() {
     } catch (failure) {
       // Le rappel est accepté : seule la demande de téléchargement a échoué.
       setActionError(failure.message)
-      load()
+      reload()
     }
   }
 
-  if (error) return <ErrorState description={error.message} onRetry={() => load()} />
+  if (error) return <ErrorState description={error.message} onRetry={reload} />
   if (data === null) {
     return (
       <section>

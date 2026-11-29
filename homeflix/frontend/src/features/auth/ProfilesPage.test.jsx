@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '@/features/auth/authContext'
@@ -16,9 +16,11 @@ const PROFILES = [
   { id: 'p2', name: 'Léo', avatar: 'avatar-kids', createdAt: '2026-11-18T10:00:00Z' },
 ]
 
-let loads = 0
+const homeMounted = vi.fn() // compte les montages : un changement de profil doit remonter l'écran
 function Home() {
-  loads += 1 // compte les montages : un changement de profil doit remonter l'écran
+  useEffect(() => {
+    homeMounted()
+  }, [])
   return <p>accueil</p>
 }
 
@@ -64,7 +66,7 @@ describe('ProfilesPage', () => {
   let fetchMock
 
   beforeEach(() => {
-    loads = 0
+    homeMounted.mockClear()
     fetchMock = vi.fn(async () => json(PROFILES))
     vi.stubGlobal('fetch', fetchMock)
   })
@@ -119,11 +121,11 @@ describe('ProfilesPage', () => {
     const user = userEvent.setup()
     const { router } = renderFlow()
     await user.click(await screen.findByRole('button', { name: 'Camille' }))
-    await waitFor(() => expect(loads).toBe(1))
+    await waitFor(() => expect(homeMounted).toHaveBeenCalledTimes(1))
 
     await router.navigate('/profiles')
     await user.click(await screen.findByRole('button', { name: 'Léo' }))
-    await waitFor(() => expect(loads).toBe(2))
+    await waitFor(() => expect(homeMounted).toHaveBeenCalledTimes(2))
   })
 
   describe('déconnexion sans choisir de profil', () => {

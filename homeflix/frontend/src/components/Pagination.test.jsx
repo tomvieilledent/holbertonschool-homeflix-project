@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import Pagination, { pageWindow } from '@/components/Pagination'
+import Pagination from '@/components/Pagination'
+import { pageWindow } from '@/components/pageWindow'
 
 const hrefFor = (page) => `/liste?page=${page}`
 

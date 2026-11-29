@@ -41,10 +41,13 @@ export default function VideoPlayer({ src, startAt = 0, label = 'Lecteur vidéo'
 
   const canFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
 
-  useEffect(() => {
+  // Nouveau flux : de nouveau en chargement (ajusté pendant le rendu, sans effet).
+  const [shownSrc, setShownSrc] = useState(src)
+  if (src !== shownSrc) {
+    setShownSrc(src)
     setLoading(true)
     setBuffering(false)
-  }, [src])
+  }
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === containerRef.current)

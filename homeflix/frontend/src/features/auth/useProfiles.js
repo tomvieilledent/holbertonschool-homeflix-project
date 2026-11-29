@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { listProfiles } from '@/services/profiles'
 
 /**
@@ -13,23 +12,6 @@ import { listProfiles } from '@/services/profiles'
  *   de nom ou une suppression sans recharger la liste.
  */
 export default function useProfiles() {
-  const [profiles, setProfiles] = useState(null)
-  const [loadFailed, setLoadFailed] = useState(false)
-
-  const load = useCallback((signal) => {
-    setLoadFailed(false)
-    listProfiles(signal)
-      .then(setProfiles)
-      .catch((error) => {
-        if (!isAbortError(error)) setLoadFailed(true)
-      })
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
-
-  return { profiles, setProfiles, loadFailed, reload: () => load() }
+  const { data: profiles, setData: setProfiles, error, reload } = useResource(listProfiles)
+  return { profiles, setProfiles, loadFailed: Boolean(error), reload }
 }

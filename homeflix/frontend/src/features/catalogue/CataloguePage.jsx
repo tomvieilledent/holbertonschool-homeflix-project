@@ -5,36 +5,16 @@ import EmptyState from '@/components/EmptyState'
 import ErrorState from '@/components/ErrorState'
 import Pagination from '@/components/Pagination'
 import CatalogueFilters from '@/features/catalogue/CatalogueFilters'
+import { catalogueUrl, filtersFromParams, pageFromParams } from '@/features/catalogue/catalogueParams'
 import EmptyLibrary from '@/features/catalogue/EmptyLibrary'
 import GridSkeleton from '@/features/catalogue/GridSkeleton'
 import { sortFromParams } from '@/features/catalogue/sort'
 import FavouriteCard from '@/features/favourites/FavouriteCard'
 import '@/features/catalogue/CataloguePage.css'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { listGenres, listMedia } from '@/services/catalogue'
 
 export const PAGE_SIZE = 20
-
-/** Numéro de page de l'URL (à partir de 1) ; toute valeur invalide donne la page 1. */
-export const pageFromParams = (params) => {
-  const page = Number.parseInt(params.get('page') ?? '1', 10)
-  return Number.isInteger(page) && page >= 1 ? page : 1
-}
-
-/** Recherche et genre de l'URL (`?q=sintel&genre=Animation`), vides si absents. */
-export const filtersFromParams = (params) => ({
-  q: (params.get('q') ?? '').trim(),
-  genre: params.get('genre') ?? '',
-})
-
-/** URL du catalogue pour une page, en gardant la recherche, le genre et le tri : tout est partageable. */
-export function catalogueUrl(params, page) {
-  const next = new URLSearchParams(params)
-  if (page <= 1) next.delete('page')
-  else next.set('page', String(page))
-  const search = next.toString()
-  return search ? `/catalogue?${search}` : '/catalogue'
-}
 
 /**
  * Catalogue : grille paginée des médias (`GET /media`), avec recherche par titre, filtre par genre et tri.
@@ -48,32 +28,14 @@ export default function CataloguePage() {
   const { q, genre } = filtersFromParams(params)
   const sort = sortFromParams(params)
   const filtered = Boolean(q || genre)
-  const [data, setData] = useState(null) // null = chargement
-  const [error, setError] = useState(null)
   const [genres, setGenres] = useState([])
   const headingRef = useRef(null)
   const firstRender = useRef(true)
-
-  const load = useCallback(
-    (signal) => {
-      setError(null)
-      setData(null)
-      listMedia({ page: page - 1, size: PAGE_SIZE, q, genre, sort }, signal)
-        .then((result) => {
-          if (!signal?.aborted) setData(result) // une réponse périmée ne remplace jamais la dernière
-        })
-        .catch((failure) => {
-          if (!isAbortError(failure) && !signal?.aborted) setError(failure)
-        })
-    },
+  const fetchPage = useCallback(
+    (signal) => listMedia({ page: page - 1, size: PAGE_SIZE, q, genre, sort }, signal),
     [page, q, genre, sort],
   )
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
+  const { data, error, reload } = useResource(fetchPage, { keepData: false }) // data null = chargement
 
   useEffect(() => {
     const controller = new AbortController()
@@ -113,7 +75,7 @@ export default function CataloguePage() {
 
   let content
   if (error) {
-    content = <ErrorState description={error.message} onRetry={() => load()} />
+    content = <ErrorState description={error.message} onRetry={reload} />
   } else if (data === null) {
     content = <GridSkeleton />
   } else if (data.total === 0 && !filtered) {

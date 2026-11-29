@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import Button from '@/components/Button'
 import '@/components/Button.css'
@@ -11,9 +11,9 @@ import Pagination from '@/components/Pagination'
 import Skeleton from '@/components/Skeleton'
 import EditMediaModal from '@/features/admin/EditMediaModal'
 import AvailabilityBadge from '@/features/catalogue/AvailabilityBadge'
-import { pageFromParams } from '@/features/catalogue/CataloguePage'
+import { pageFromParams } from '@/features/catalogue/catalogueParams'
 import { formatDuration } from '@/features/catalogue/format'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { deleteMedia, listMedia, updateMedia } from '@/services/catalogue'
 import '@/features/admin/MediasPage.css'
 
@@ -52,29 +52,11 @@ export default function MediasPage() {
   const page = pageFromParams(params)
   const q = (params.get('q') ?? '').trim()
   const [search, setSearch] = useState(q)
-  const [data, setData] = useState(null) // null = chargement
-  const [error, setError] = useState(null)
+  const fetchMedias = useCallback((signal) => listMedia({ page: page - 1, size: PAGE_SIZE, q }, signal), [page, q])
+  const { data, error, reload } = useResource(fetchMedias) // data null = chargement
   const [dialog, setDialog] = useState(null) // { type: 'edit' | 'delete', media }
   const [notice, setNotice] = useState('')
   const searchRef = useRef(null)
-
-  const load = useCallback(
-    (signal) => {
-      setError(null)
-      listMedia({ page: page - 1, size: PAGE_SIZE, q }, signal)
-        .then(setData)
-        .catch((failure) => {
-          if (!isAbortError(failure)) setError(failure)
-        })
-    },
-    [page, q],
-  )
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
 
   const close = () => setDialog(null)
   /** Lance l'action ; en cas de succès, ferme la modale, annonce le résultat et recharge la page. */
@@ -82,7 +64,7 @@ export default function MediasPage() {
     await action()
     setDialog(null)
     setNotice(message)
-    load()
+    reload()
   }
 
   const submitSearch = (event) => {
@@ -97,7 +79,7 @@ export default function MediasPage() {
     searchRef.current?.focus()
   }
 
-  if (error) return <ErrorState description={error.message} onRetry={() => load()} />
+  if (error) return <ErrorState description={error.message} onRetry={reload} />
   if (data === null) {
     return (
       <section>

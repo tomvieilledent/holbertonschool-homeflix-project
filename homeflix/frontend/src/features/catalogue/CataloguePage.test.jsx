@@ -5,12 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import genres from '@fixtures/library/genres.json'
 import mediaPage from '@fixtures/library/media-page.json'
 import mediaPageEmpty from '@fixtures/library/media-page-empty.json'
-import CataloguePage, {
-  catalogueUrl,
-  filtersFromParams,
-  PAGE_SIZE,
-  pageFromParams,
-} from '@/features/catalogue/CataloguePage'
+import CataloguePage, { PAGE_SIZE } from '@/features/catalogue/CataloguePage'
+import { catalogueUrl, filtersFromParams, pageFromParams } from '@/features/catalogue/catalogueParams'
 import { sortFromParams } from '@/features/catalogue/sort'
 import { AuthContext } from '@/features/auth/authContext'
 import ProfileScope from '@/features/favourites/ProfileScope'

@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
 import Button from '@/components/Button'
 import ErrorState from '@/components/ErrorState'
 import Skeleton from '@/components/Skeleton'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { getSystemStatus } from '@/services/system'
 import '@/features/admin/ServicesPage.css'
 
@@ -37,28 +36,7 @@ const formatChecked = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle
  * l'affiche comme telle, sans inventer l'état des autres services.
  */
 export default function ServicesPage() {
-  const [status, setStatus] = useState(null) // null = chargement
-  const [error, setError] = useState(null)
-  const [refreshing, setRefreshing] = useState(false)
-
-  const load = useCallback((signal) => {
-    setRefreshing(true)
-    setError(null)
-    return getSystemStatus(signal)
-      .then(setStatus)
-      .catch((failure) => {
-        if (!isAbortError(failure)) setError(failure)
-      })
-      .finally(() => {
-        if (!signal?.aborted) setRefreshing(false)
-      })
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
+  const { data: status, error, loading: refreshing, reload } = useResource(getSystemStatus) // status null = chargement
 
   if (error && !status) {
     return (
@@ -67,7 +45,7 @@ export default function ServicesPage() {
         <ErrorState
           title="État des services indisponible"
           description={`${error.message} Si le service Identity est à l’arrêt, l’état des autres services ne peut pas être relevé.`}
-          onRetry={() => load()}
+          onRetry={reload}
         />
       </section>
     )
@@ -77,7 +55,7 @@ export default function ServicesPage() {
     <section className="services">
       <div className="services__header">
         <h2>Services</h2>
-        <Button variant="secondary" onClick={() => load()} busy={refreshing} disabled={!status}>
+        <Button variant="secondary" onClick={reload} busy={refreshing} disabled={!status}>
           {refreshing && status ? 'Actualisation…' : 'Actualiser'}
         </Button>
       </div>

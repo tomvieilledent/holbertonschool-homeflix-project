@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Button from '@/components/Button'
 import '@/components/Button.css'
@@ -11,7 +11,7 @@ import Poster from '@/features/catalogue/Poster'
 import { useFavourites } from '@/features/favourites/favouritesContext'
 import '@/features/catalogue/DetailPage.css'
 import useDocumentTitle from '@/hooks/useDocumentTitle'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { getMedia } from '@/services/catalogue'
 import { getProgress } from '@/services/library'
 
@@ -43,35 +43,19 @@ function DetailSkeleton() {
  */
 export default function DetailPage() {
   const { mediaId } = useParams()
-  const [media, setMedia] = useState(null) // null = chargement
-  const [progress, setProgress] = useState(null)
-  const [error, setError] = useState(null)
-  const favourites = useFavourites()
-  useDocumentTitle(media?.title)
-
-  const load = useCallback(
-    (signal) => {
-      setError(null)
-      setMedia(null)
-      // Le média est indispensable ; la progression ne doit pas empêcher d'afficher la fiche.
-      Promise.all([getMedia(mediaId, signal), getProgress(mediaId, signal).catch(() => null)])
-        .then(([found, progressResult]) => {
-          if (signal?.aborted) return
-          setMedia(found)
-          setProgress(progressResult)
-        })
-        .catch((failure) => {
-          if (!isAbortError(failure) && !signal?.aborted) setError(failure)
-        })
-    },
+  // Le média est indispensable ; la progression ne doit pas empêcher d'afficher la fiche.
+  const fetchDetail = useCallback(
+    (signal) =>
+      Promise.all([getMedia(mediaId, signal), getProgress(mediaId, signal).catch(() => null)]).then(
+        ([media, progress]) => ({ media, progress }),
+      ),
     [mediaId],
   )
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
+  const { data, error, reload } = useResource(fetchDetail, { keepData: false })
+  const media = data?.media ?? null // null = chargement
+  const progress = data?.progress ?? null
+  const favourites = useFavourites()
+  useDocumentTitle(media?.title)
 
   const back = (
     <Link className="touch-link" to="/catalogue">
@@ -81,7 +65,7 @@ export default function DetailPage() {
 
   if (error) {
     return (
-      <ErrorState titleAs="h1" title="Film introuvable" description={error.message} onRetry={() => load()}>
+      <ErrorState titleAs="h1" title="Film introuvable" description={error.message} onRetry={reload}>
         {back}
       </ErrorState>
     )

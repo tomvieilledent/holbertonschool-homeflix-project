@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import ErrorState from '@/components/ErrorState'
 import Skeleton from '@/components/Skeleton'
 import CompletedRow from '@/features/catalogue/CompletedRow'
@@ -9,7 +9,7 @@ import MediaRow from '@/features/catalogue/MediaRow'
 import FavouriteCard from '@/features/favourites/FavouriteCard'
 import { useFavourites } from '@/features/favourites/favouritesContext'
 import '@/features/catalogue/HomePage.css'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { getHome } from '@/services/library'
 
 const isEmpty = (home) =>
@@ -35,30 +35,14 @@ function HomeSkeleton() {
 
 /** Sections de l'accueil : chargement, erreur, bibliothèque vide ou les rangées. */
 function HomeSections() {
-  const [home, setHome] = useState(null) // null = chargement
-  const [error, setError] = useState(null)
+  const { data: home, error, reload } = useResource(getHome) // home null = chargement
   const favourites = useFavourites()
   // Tiré une fois par chargement : le film ne change pas quand « Ma liste » se met à jour.
   const featured = useMemo(() => home && pickFeatured(home), [home])
 
-  const load = useCallback((signal) => {
-    setError(null)
-    getHome(signal)
-      .then(setHome)
-      .catch((failure) => {
-        if (!isAbortError(failure)) setError(failure)
-      })
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
-
   const card = (media, extra) => <FavouriteCard key={media.id} media={media} {...extra} />
 
-  if (error) return <ErrorState description={error.message} onRetry={() => load()} />
+  if (error) return <ErrorState description={error.message} onRetry={reload} />
   if (home === null) return <HomeSkeleton />
   if (isEmpty(home)) {
     // Un catalogue sans film disponible peut garder des titres terminés : ils restent visibles.

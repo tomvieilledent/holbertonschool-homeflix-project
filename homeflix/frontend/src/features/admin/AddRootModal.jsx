@@ -2,17 +2,11 @@ import { useId, useState } from 'react'
 import Button from '@/components/Button'
 import Field from '@/components/Field'
 import Modal from '@/components/Modal'
-import { KNOWN_CODES, userMessage } from '@/services/errorMessages'
+import { validationMessage } from '@/features/admin/validationMessage'
 import { validateMediaRoot } from '@/services/library'
 
 export const PATH_MAX_LENGTH = 500
 export const LABEL_MAX_LENGTH = 60
-
-/** Explication à afficher pour un résultat de validation refusé : notre message pour un code connu, sinon celui du serveur. */
-export function validationMessage({ code, message }) {
-  if (KNOWN_CODES.includes(code)) return userMessage(code)
-  return message || 'Ce dossier ne peut pas être utilisé.'
-}
 
 /**
  * Ajout d'un dossier autorisé, en deux temps : « Vérifier » affiche le résultat de la validation (sans rien

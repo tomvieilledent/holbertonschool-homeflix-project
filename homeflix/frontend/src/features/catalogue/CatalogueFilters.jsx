@@ -36,10 +36,12 @@ export default function CatalogueFilters({
   const [text, setText] = useState(query)
   const debounced = useDebouncedValue(text, SEARCH_DELAY).trim()
 
-  // Retour arrière ou lien : l'URL change, le champ la suit.
-  useEffect(() => {
-    setText((current) => (current.trim() === query ? current : query))
-  }, [query])
+  // Retour arrière ou lien : l'URL change, le champ la suit (ajusté pendant le rendu, sans effet).
+  const [followedQuery, setFollowedQuery] = useState(query)
+  if (query !== followedQuery) {
+    setFollowedQuery(query)
+    if (text.trim() !== query) setText(query)
+  }
 
   // Saisie stabilisée : l'URL (donc la recherche) suit le champ.
   useEffect(() => {
