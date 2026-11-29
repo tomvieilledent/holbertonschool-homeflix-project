@@ -62,7 +62,7 @@ MEDIA_DIR=/chemin/vers/mes/films
 
 Ce dossier est monté **en lecture seule** : HomeFlix ne modifie, ne déplace et ne supprime jamais vos fichiers. Le format conseillé est le **MP4 (H.264 / AAC)**, qui se lit dans tous les navigateurs. Les fichiers `.mkv` et `.webm` sont indexés, mais leur lecture dépend du navigateur.
 
-*Pour essayer sans vos propres films :* `./scripts/fetch-demo-media.sh` télécharge dans `demo-media/` des films libres (Blender Foundation, licence CC BY 3.0) ; c'est la valeur par défaut de `MEDIA_DIR`. Le script demande `curl`, `unzip`, `ffmpeg`, `ffprobe` et `sha256sum`, télécharge environ **250 Mo** et prend environ **1 minute** (mesuré).
+*Pour essayer sans vos propres films :* `./scripts/fetch-demo-media.sh` télécharge dans `demo-media/` des films libres (Blender Foundation, licence CC BY 3.0) ; c'est la valeur par défaut de `MEDIA_DIR`. Le script demande `curl`, `unzip`, `ffmpeg`, `ffprobe` et `sha256sum`, télécharge environ **250 Mo** et prend environ **1 minute** (mesuré). Avec `--all`, trois autres films sont ajoutés (CC BY 2.5 et 3.0, voir [les médias de démonstration](docs/legal/DEMO_MEDIA.md)).
 
 **4. Démarrer**
 

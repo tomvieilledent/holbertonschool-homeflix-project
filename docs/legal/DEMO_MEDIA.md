@@ -2,7 +2,7 @@
 
 Ce document décrit les films utilisés pour démontrer HomeFlix, leur licence, la preuve de nos droits et la façon de les récupérer. **Les fichiers vidéo ne sont pas committés** : ils se téléchargent avec un script qui vérifie leur intégrité.
 
-> Dernière vérification des sources : 2026-11-16. Les extraits de licence cités ci-dessous viennent des pages officielles de Blender. Avant la soutenance, rouvrir les pages et conserver une capture (voir « Preuves à conserver »).
+> Dernière vérification des sources : 2026-11-16 (*Sintel*, *Big Buck Bunny*) et 2026-11-28 ([films supplémentaires](#films-supplémentaires-option---all)). Les extraits de licence cités ci-dessous viennent des pages officielles de Blender. Avant la soutenance, rouvrir les pages et conserver une capture (voir « Preuves à conserver »).
 
 ## Pourquoi deux films
 
@@ -36,7 +36,7 @@ Le sujet exige de vérifier à la fois la **reproduction** et la **redistributio
 
 Conclusion : la reproduction (copie sur le serveur de démonstration, lecture) et la redistribution (partage pair-à-pair, voir [`P2P_DEMO.md`](P2P_DEMO.md)) sont permises, à condition de **citer l'attribution** et de **conserver le générique**.
 
-> Cette conclusion s'applique à ces deux films. Elle ne dispense pas de vérifier les droits de tout autre fichier utilisé dans HomeFlix.
+> Cette conclusion s'applique à ces deux films. Les [trois films supplémentaires](#films-supplémentaires-option---all) ont leur propre vérification. Elle ne dispense pas de vérifier les droits de tout autre fichier utilisé dans HomeFlix.
 
 ## Attributions à afficher
 
@@ -98,3 +98,55 @@ Vérifications de lecture (Chrome et Firefox sous Windows, avec le son et le dé
 |---|---|---|
 | Sintel | [capture](evidence/2026-11-16_playback-sintel-chrome.png) | [capture](evidence/2026-11-16_playback-sintel-firefox.png) |
 | Big Buck Bunny | [capture](evidence/2026-11-16_playback-bbb-chrome.png) | [capture](evidence/2026-11-16_playback-bbb-firefox.png) |
+
+## Films supplémentaires (option `--all`)
+
+Pour une bibliothèque de démonstration plus fournie (recherche, tri, plusieurs genres), le script peut ajouter trois films :
+
+```bash
+./homeflix/scripts/fetch-demo-media.sh --all
+```
+
+Sans l'option, seuls *Sintel* et *Big Buck Bunny* sont téléchargés : c'est ce qu'attendent le plan de recette et l'intégration continue.
+
+| | *Elephants Dream* (2006) | *Tears of Steel* (2012) | *Caminandes : Gran Dillama* (2013) |
+|---|---|---|---|
+| Genre | Science-fiction, animation | Science-fiction | Comédie, animation |
+| Auteur | Blender Foundation / Netherlands Media Art Institute (projet Orange) | Blender Foundation (projet Mango) | Blender Foundation (Blender Institute) |
+| Licence | CC BY 2.5 | CC BY 3.0 | CC BY 3.0 |
+| Où la licence est écrite | https://orange.blender.org/blog/creative-commons-license-2/ | https://mango.blender.org/about/ et https://mango.blender.org/sharing/ | Générique de fin du film |
+| URL de téléchargement (site officiel) | https://download.blender.org/ED/elephantsdream-1024-h264-st-aac.mov | https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov | https://download.blender.org/demo/movies/caminandes_gran_dillama.mp4.zip |
+| Taille du fichier téléchargé | 326 632 467 octets | 372 178 639 octets | 125 632 282 octets |
+| SHA-256 du fichier téléchargé | `a462c56d921fb24bbdde02470b34ee4ca8e866bde938090791e13207db39136c` | `efa9062d9cdb7a338e40ad530dfdf234806743f29ae6a1a136b97ece4e588e8f` | `2e54abfb18dcb0a25d41e7b5d97fd51b226cec58d2fbcad101cf6deecea8c48b` |
+| Fichier produit | `elephants-dream-2006-1024.mp4` | `tears-of-steel-2012-720.mp4` | `caminandes-gran-dillama-2013-1080.mp4` |
+| Vidéo | H.264 Main, 1024×576 | H.264 Main, 1280×534 | H.264 High, 1920×1080 |
+| Audio | AAC-LC, 48 kHz, stéréo | AAC-LC, 44,1 kHz, stéréo (converti) | AAC-LC, 48 kHz, stéréo |
+| Durée | 658 s (10 min 58 s) | 734 s (12 min 14 s) | 146 s (2 min 26 s) |
+
+Textes des licences : https://creativecommons.org/licenses/by/2.5/ et https://creativecommons.org/licenses/by/3.0/. Les sommes SHA-256 ont été calculées le 2026-11-28.
+
+**Droits.** Les pages d'*Elephants Dream* et de *Tears of Steel* indiquent « you can freely reuse and distribute this content, also commercially, for as long you provide a proper attribution ». Le générique de *Caminandes* indique « Released under Creative Commons Attribution 3.0 » : la preuve est le film lui-même, aucune page de licence dédiée n'a été retenue. Les logos et les marques sont exclus, ainsi que les bandes originales publiées à part sous d'autres licences : HomeFlix n'en utilise aucun.
+
+**Attributions à afficher** (description de chaque film, posée par `reset-demo.sh`) :
+
+> *Elephants Dream* (c) copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org, licence CC BY 2.5.
+>
+> *Tears of Steel* (CC) Blender Foundation | mango.blender.org, licence CC BY 3.0.
+>
+> *Caminandes : Gran Dillama* © Blender Foundation | www.caminandes.org, licence CC BY 3.0.
+
+**Modifications.** Comme les deux autres films, les fichiers sont placés en MP4 avec les métadonnées au début ; seules la piste vidéo et la piste audio sont gardées. *Elephants Dream* et *Caminandes* ne sont pas réencodés. Le son de *Tears of Steel*, en MP3 à la source, est **converti en AAC** (192 kb/s), son image reste intacte ; la description du film le signale. *Caminandes* est extrait de son archive zip.
+
+**Preuves** (captures automatisées du 2026-11-28 ; le bandeau jaune portant la date et l'URL est ajouté par le script de capture) :
+
+| Film | Preuve | Fichier |
+|---|---|---|
+| Elephants Dream | Licence et attribution | [2026-11-28_elephants-dream-licence.png](evidence/2026-11-28_elephants-dream-licence.png) |
+| Elephants Dream | Dossier officiel de téléchargement | [2026-11-28_elephants-dream-download.png](evidence/2026-11-28_elephants-dream-download.png) |
+| Tears of Steel | Licence CC BY 3.0 | [2026-11-28_tears-of-steel-about.png](evidence/2026-11-28_tears-of-steel-about.png) |
+| Tears of Steel | Redistribution et attribution | [2026-11-28_tears-of-steel-sharing.png](evidence/2026-11-28_tears-of-steel-sharing.png) |
+| Tears of Steel | Dossier officiel de téléchargement | [2026-11-28_tears-of-steel-download.png](evidence/2026-11-28_tears-of-steel-download.png) |
+| Caminandes | Dossier officiel de téléchargement | [2026-11-28_caminandes-download.png](evidence/2026-11-28_caminandes-download.png) |
+| Caminandes | Image du générique de fin portant la licence | [2026-11-28_caminandes-generique.png](evidence/2026-11-28_caminandes-generique.png) |
+
+**Lecture.** Vérifiée le 2026-11-28 par un test automatisé sous Linux (Chromium et Firefox) : la lecture avance à partir du milieu et le son est décodé. Le son n'a pas été écouté et ces trois films n'ont pas été vérifiés sous Windows.

@@ -189,6 +189,10 @@ set_metadata() { # <motif du nom de fichier> <corps JSON>
 }
 set_metadata 'big-buck-bunny' '{"title":"Big Buck Bunny","year":2008,"genres":["Animation","Comédie"],"description":"© Blender Foundation | www.bigbuckbunny.org, licence CC BY 3.0."}'
 set_metadata 'sintel' '{"title":"Sintel","year":2010,"genres":["Animation","Fantastique"],"description":"© Blender Foundation | durian.blender.org, licence CC BY 3.0."}'
+# Films de « fetch-demo-media.sh --all » : ignorés s'ils ne sont pas là.
+set_metadata 'elephants-dream' '{"title":"Elephants Dream","year":2006,"genres":["Animation","Science-fiction"],"description":"(c) copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org, licence CC BY 2.5."}'
+set_metadata 'tears-of-steel' '{"title":"Tears of Steel","year":2012,"genres":["Science-fiction"],"description":"(CC) Blender Foundation | mango.blender.org, licence CC BY 3.0. Son converti en AAC."}'
+set_metadata 'caminandes' '{"title":"Caminandes : Gran Dillama","year":2013,"genres":["Animation","Comédie"],"description":"© Blender Foundation | www.caminandes.org, licence CC BY 3.0."}'
 
 elapsed=$((SECONDS - started_at))
 cred=.demo-credentials
