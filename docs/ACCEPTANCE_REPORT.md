@@ -25,7 +25,7 @@
 | 7 | Action non autorisée | Conforme | Conforme |  |
 | 8 | Redémarrer les conteneurs | Conforme | Conforme |  |
 | 9 | Fichier ou service indisponible | Conforme | Conforme | Library arrêté : message après environ 60 s |
-| 10 | Revue de l'agent IA | Conforme | Conforme | Non rejoué : documents inchangés |
+| 10 | Revue de l'agent IA | Conforme (préliminaire) | Non exécuté | Non rejoué : documents inchangés |
 
 **Automatisation déjà en place :** tests d'intégration des services, tests Playwright du parcours principal (`homeflix/e2e`, #110), test de fumée de la pile complète, `scripts/test-persistence.sh` et `scripts/test-backup-restore.sh`, lancés par la CI.
 
@@ -37,21 +37,21 @@ Commit `5609c56`. Deux volets : des **contrôles par l'API** joués par un scrip
 |---|---|---|---|---|
 | 1 | Clone neuf, `gen-secrets`, construction (couches Docker en cache), 6 services `healthy`, `/setup` 201 | Remise à zéro avec reconstruction : 6 services `healthy` | [`s01-installation.txt`](acceptance/s01-installation.txt) | **Partiel** : joué par l'équipe, pas par une personne extérieure |
 | 2 | 201 ; premier scan : 2 ajoutés ; second : 0 ajouté, 0 mis à jour, 0 doublon ; `/etc` et `/media/../etc` : 400 | Deux films au catalogue, chacun une fois | [`s02-root.txt`](acceptance/s02-root.txt), [`s02-scan1.txt`](acceptance/s02-scan1.txt), [`s02-scan2.txt`](acceptance/s02-scan2.txt), [`s02-400.txt`](acceptance/s02-400.txt), [`s02-catalogue.png`](acceptance/s02-catalogue.png) | Conforme |
-| 3 | Recherche : 1 résultat ; lecture partielle : 206 | Recherche, lecture, déplacement dans la vidéo | [`s03-206.txt`](acceptance/s03-206.txt), [`s03-recherche.png`](acceptance/s03-recherche.png), [`s03-position-apres-deplacement.png`](acceptance/s03-position-apres-deplacement.png) | Conforme |
+| 3 | Recherche : 1 résultat ; lecture partielle : 206 | Recherche, lecture, déplacement dans la vidéo (le déplacement n'est pas capturé : la capture montre la position enregistrée ensuite) | [`s03-206.txt`](acceptance/s03-206.txt), [`s03-recherche.png`](acceptance/s03-recherche.png), [`s03-position-apres-deplacement.png`](acceptance/s03-position-apres-deplacement.png) | Conforme |
 | 4 | Position 754 s retrouvée après reconnexion, état `STARTED` | Après déconnexion : « Reprendre à 6:52 », la lecture repart de là | [`s04-reprise-api.txt`](acceptance/s04-reprise-api.txt), [`s04-reprise.png`](acceptance/s04-reprise.png), [`s04-lecture-reprise.png`](acceptance/s04-lecture-reprise.png) | Conforme |
-| 5 | Bob : `NOT_STARTED`, 0 favori ; Alice : 1 favori | Bob ne voit ni la progression ni « Ma liste » d'Alice | [`s05-profils-api.txt`](acceptance/s05-profils-api.txt), [`s05-alice.png`](acceptance/s05-alice.png), [`s05-bob.png`](acceptance/s05-bob.png) | Conforme |
+| 5 | Bob : `NOT_STARTED`, 0 favori ; Alice : 1 favori | Bob ne voit ni la progression ni « Ma liste » d'Alice (sur la capture d'Alice, l'en-tête avec le profil est hors champ) | [`s05-profils-api.txt`](acceptance/s05-profils-api.txt), [`s05-alice.png`](acceptance/s05-alice.png), [`s05-bob.png`](acceptance/s05-bob.png) | Conforme |
 | 6 | 412 sans rappel acquitté, puis 200, 202, 409, annulation `CANCELLED`, client arrêté 503 ; aucun lien magnet exposé | Voir ci-dessous | [`s06-412.txt`](acceptance/s06-412.txt), [`s06-api.txt`](acceptance/s06-api.txt), [`s06-21-passage-final-termine.png`](acceptance/s06-21-passage-final-termine.png), [`s06-22-passage-final-pairs.txt`](acceptance/s06-22-passage-final-pairs.txt) | Conforme |
 | 7 | 401, 403, 404 conformes ; tickets modifiés ou détournés : 403 | `/admin` avec `demo-famille` : « Accès refusé » | [`s07-codes.txt`](acceptance/s07-codes.txt), [`s07-acces-refuse.png`](acceptance/s07-acces-refuse.png) | Conforme |
 | 8 | Position et films identiques après `restart`, puis après `down` et `up` | | [`s08-restart.txt`](acceptance/s08-restart.txt) | Conforme |
 | 9 | Fichier retiré : 1 manquant, ticket 409, retour `AVAILABLE` ; état des services `DEGRADED` | Fiche « Indisponible » puis retour ; messages clairs avec Library puis Identity arrêtés | [`s09-scan.txt`](acceptance/s09-scan.txt), [`s09-services.txt`](acceptance/s09-services.txt), [`s09-indexation.png`](acceptance/s09-indexation.png), [`s09-fiche.png`](acceptance/s09-fiche.png), [`s09-retour.png`](acceptance/s09-retour.png), [`s09-library.png`](acceptance/s09-library.png), [`s09-library-retour.png`](acceptance/s09-library-retour.png), [`s09-identity.png`](acceptance/s09-identity.png) | Conforme |
-| 10 | | Non rejoué : rapport et décisions inchangés | [`ai-review/REPORT.md`](ai-review/REPORT.md) | Conforme |
+| 10 | | Non rejoué : rapport et décisions inchangés | [`ai-review/REPORT.md`](ai-review/REPORT.md) | **Non exécuté** au passage final ; conforme à la vérification précédente |
 
-**Scénario 6, le vrai transfert.** *Sintel* retiré de `demo-media/` avant la remise à zéro ; aucun dossier `/downloads/complete`. Pendant le transfert : jusqu'à 17 pairs, données reçues de 14, jusqu'à 8 Mo/s ; l'onglet du navigateur a été fermé sans interrompre le téléchargement. Après : « Terminé », film lu depuis le catalogue, `Sintel.mp4` de 129 241 752 octets dont l'empreinte SHA-256 est celle documentée dans [`P2P_DEMO.md`](legal/P2P_DEMO.md). Réseau : le réseau domestique d'où la soutenance sera présentée.
+**Scénario 6, le vrai transfert.** *Sintel* retiré de `demo-media/` avant la remise à zéro ; aucun dossier `/downloads/complete`. Pendant le transfert : jusqu'à 17 pairs, données reçues de 14, jusqu'à 6,7 Mo/s dans les relevés joints ; l'onglet du navigateur a été fermé sans interrompre le téléchargement. Après : « Terminé », film lu depuis le catalogue, `Sintel.mp4` de 129 241 752 octets dont l'empreinte SHA-256 est celle documentée dans [`P2P_DEMO.md`](legal/P2P_DEMO.md) ([relevé](acceptance/s06-23-passage-final-sha256.txt), fait le 30/11 sur le fichier reçu le 27/11). Réseau : le réseau domestique d'où la soutenance sera présentée.
 
 **Réserves.**
 - Scénario 9 : Library arrêté, le proxy répond 504 au bout d'environ 60 s (mesuré par l'API ; non chronométré à l'écran).
 - Scénario 4 : reprise vérifiée à 6:52 au lieu de 0:40.
-- Scénario 6 : les états « En cours » et « Terminé » ont été observés ici ; « Échoué » et « Annulé » les 26/11 et, par l'API, au passage final. « En file d'attente » n'a pas été observé.
+- Scénario 6 : les états « En cours » et « Terminé » ont été observés ici ; « Échoué » le 26/11 (S6.8), non rejoué au passage final ; « Annulé » le 26/11 et, par l'API, au passage final. « En file d'attente » n'a pas été observé.
 
 ## Scénario 1 : installer depuis le dépôt
 
@@ -67,11 +67,11 @@ Commit `5609c56`. Deux volets : des **contrôles par l'API** joués par un scrip
 
 ## Scénario 2 : configurer la bibliothèque
 
-**Statut : Conforme (préliminaire).** À rejouer sur une pile **neuve** : la pile de démonstration a déjà son dossier déclaré et ses films indexés.
+**Statut : Conforme (préliminaire).** S2.1 jouée le 27/11 sur une pile neuve (voir « Passage final »).
 
 | Étape | Attendu | Obtenu (préliminaire) | Preuve | Statut |
 |---|---|---|---|---|
-| S2.1 Déclarer `/media` | 201 | _à rejouer sur pile neuve_ | [`acceptance/s02-root.txt`](acceptance/s02-root.txt) | |
+| S2.1 Déclarer `/media` | 201 | 201 (27/11, pile neuve) | [`acceptance/s02-root.txt`](acceptance/s02-root.txt) | Conforme |
 | S2.2 Premier scan | 202, puis `COMPLETED` | 202, puis `COMPLETED` (23/11) | [`acceptance/s02-scan1.txt`](acceptance/s02-scan1.txt) | Conforme (préliminaire) |
 | S2.3 Deuxième scan | `added: 0`, `updated: 0`, `duplicates: 0` | `added: 0` (23/11 et 24/11) | [`acceptance/s02-scan2.txt`](acceptance/s02-scan2.txt) | Conforme (préliminaire) |
 | S2.4 Catalogue dans l'interface | Deux films, chacun une fois | Deux films (API et interface) | [`acceptance/s02-catalogue.png`](acceptance/s02-catalogue.png) | Conforme (préliminaire) |
@@ -84,7 +84,7 @@ Commit `5609c56`. Deux volets : des **contrôles par l'API** joués par un scrip
 | Étape | Attendu | Obtenu (préliminaire) | Preuve | Statut |
 |---|---|---|---|---|
 | S3.1 Rechercher « sintel » | Une fiche, « Sintel » | Une fiche | [`acceptance/s03-recherche.png`](acceptance/s03-recherche.png) | Conforme (préliminaire) |
-| S3.2 Cliquer Lecture, puis Lire | La vidéo démarre, le temps avance | Lecture, avec son | `acceptance/s03-lecture.png` _(à produire)_ | Conforme (préliminaire) |
+| S3.2 Cliquer Lecture, puis Lire | La vidéo démarre, le temps avance | Lecture, avec son | [`acceptance/s04-lecture-reprise.png`](acceptance/s04-lecture-reprise.png) (lecteur à 7:00 après une reprise à 6:52, 27/11) | Conforme (préliminaire) |
 | S3.3 Se déplacer dans la vidéo | Reprise à l'endroit choisi, sans recharger | Réponses `206`, en-têtes `Content-Range` et `Accept-Ranges` présents | [`acceptance/s03-206.txt`](acceptance/s03-206.txt) | Conforme (préliminaire) |
 
 ## Scénario 4 : pause puis reprise
@@ -109,7 +109,7 @@ Commit `5609c56`. Deux volets : des **contrôles par l'API** joués par un scrip
 
 ## Scénario 6 : acquérir un contenu manquant (P2P)
 
-**Statut : Partiel.** Les étapes 1 à 4 sont vérifiées par l'API ; les étapes 5 à 8 depuis l'interface les 25 et 26/11 (commit `4652b9f`, étape 8 rejouée après #282). Reste l'essai sur le réseau de la soutenance.
+**Statut : Conforme.** Les étapes 1 à 4 sont vérifiées par l'API ; les étapes 5 à 8 depuis l'interface les 25 et 26/11 (commit `4652b9f`, étape 8 rejouée après #282). Transfert complet rejoué le 27/11 sur le réseau d'où la soutenance sera présentée (voir « Passage final »).
 
 | Étape | Attendu | Obtenu (préliminaire) | Preuve | Statut |
 |---|---|---|---|---|
@@ -244,5 +244,5 @@ Les fichiers cités se rangent dans `docs/acceptance/`, nommés `sNN-description
 
 | Rôle | Nom | Date | Signature |
 |---|---|---|---|
-| Joue les scénarios | | | |
+| Joue les scénarios | Haitu | 27/11/2026 | Haitu |
 | Relit et signe | | | |

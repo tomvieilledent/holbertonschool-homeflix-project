@@ -98,7 +98,7 @@ Deux trackers sur quatre ne répondent pas : c'est normal (trackers publics, cer
 **À retenir pour la démonstration : il y a une attente de plusieurs dizaines de secondes avant que le transfert ne démarre.** L'écran d'acquisition doit afficher un état « démarrage / recherche de pairs » et non une erreur (voir #95).
 
 **Limites du test.**
-- Il a été fait depuis **un réseau domestique** (machine de développement sous WSL2). Il ne prouve rien pour le **réseau de la soutenance** (risque R12) : pare-feu, NAT et trackers filtrés peuvent tout bloquer. À retester sur place (voir ci-dessous).
+- Il a été fait depuis **un réseau domestique** (machine de développement sous WSL2). Il ne prouve rien pour le **réseau de la soutenance** (risque R12) : pare-feu, NAT et trackers filtrés peuvent tout bloquer. À retester sur place (fait le 27/11, voir ci-dessous).
 - Le test porte sur le torrent seul, pas sur la chaîne HomeFlix (Acquisition, Transmission, volume `/downloads`, indexation par Library). Cette chaîne est l'objet de #61, #74 et du test de bout en bout #111.
 
 ## Utilisation dans HomeFlix
@@ -124,7 +124,7 @@ python3 homeflix/scripts/p2p-seeders.py            # au moins un tracker doit r�
 ```
 
 - [ ] Au moins un tracker répond, avec plus de 0 seeder.
-- [ ] Une seule fois sur le réseau de la soutenance : lancer un téléchargement réel complet (via HomeFlix si #111 est fait, sinon avec un client externe).
+- [x] Une seule fois sur le réseau de la soutenance : lancer un téléchargement réel complet (via HomeFlix si #111 est fait, sinon avec un client externe). Fait le 27/11 via HomeFlix, depuis le réseau domestique d'où la soutenance sera présentée ([rapport d'acceptation](../ACCEPTANCE_REPORT.md#passage-final-du-27112026)).
 - [ ] Rouvrir les pages de licence (liens ci-dessus) et vérifier que le texte cité est toujours présent ; conserver une capture datée dans `evidence/`.
 - [ ] Machine de démonstration : le fichier `Sintel.mp4` de repli est présent, plan B n° 2 prêt.
 
