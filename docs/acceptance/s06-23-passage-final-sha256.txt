@@ -1,0 +1,7 @@
+Relevé du 30/11 sur le fichier téléchargé le 27/11 (pile de démonstration non remise à zéro entre-temps)
+$ docker compose exec -T transmission ls -l --time-style=long-iso /downloads/complete/Sintel/Sintel.mp4
+-rw-rw-r-- 1 abc users 129241752 2026-11-27 10:31 /downloads/complete/Sintel/Sintel.mp4   (heure UTC du conteneur, soit 11:31 à Paris)
+$ docker compose exec -T transmission sha256sum /downloads/complete/Sintel/Sintel.mp4
+1dc6f2ca9762dfcc7d1b1843129a3e4f351d1fe935dea2241c7b359c11ebc1d8  /downloads/complete/Sintel/Sintel.mp4
+Empreinte documentée dans docs/legal/P2P_DEMO.md :
+1dc6f2ca9762dfcc7d1b1843129a3e4f351d1fe935dea2241c7b359c11ebc1d8
