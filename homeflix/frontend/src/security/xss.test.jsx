@@ -75,7 +75,9 @@ const closeDialog = (actor) => actor.click(within(screen.getByRole('dialog')).ge
 describe('texte contrôlé par l’utilisateur : rendu comme du texte, jamais comme du HTML', () => {
   it('accueil, catalogue, « Ma liste » et fiche : titre, description, genres', async () => {
     const { router } = openApp('/')
-    await expectShownAsText('titre', 'genre', 'identifiant')
+    await expectShownAsText('titre', 'genre')
+    await user().click(await screen.findByRole('button', { name: /^Menu du profil/ }))
+    await expectShownAsText('profil') // nom du profil actif, dans le menu de l’en-tête
 
     await go(router, '/catalogue')
     await expectShownAsText('titre', 'genre')

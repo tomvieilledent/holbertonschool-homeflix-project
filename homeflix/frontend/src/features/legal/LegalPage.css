@@ -1,0 +1,19 @@
+.legal {
+  width: min(100%, 45rem);
+}
+
+.legal h1 {
+  font-size: var(--text-h2);
+  line-height: var(--text-h2-lh);
+}
+
+.legal h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-h3);
+  line-height: var(--text-h3-lh);
+}
+
+.legal p,
+.legal ul {
+  margin: 0 0 var(--space-3);
+}

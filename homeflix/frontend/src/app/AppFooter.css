@@ -1,0 +1,46 @@
+/* Fin de la page : le pied de page est posé sur le bas du dégradé, sans bande de couleur à lui. */
+.app-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-4) var(--space-5);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+  text-align: center;
+}
+
+.app-footer p {
+  margin: 0;
+}
+
+.app-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-5);
+}
+
+.app-footer a {
+  color: inherit;
+}
+
+.app-footer__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: var(--font-weight-medium);
+}
+
+/* Pendant l'intro, plein écran, rien d'autre n'est atteignable. */
+body:has(.logo-intro) .app-footer {
+  visibility: hidden;
+}
+
+/* Téléphone en portrait : la navigation flottante ne cache pas la fin du pied de page. */
+@media (max-width: 34.99rem) {
+  .app-footer--above-nav {
+    padding-bottom: calc(var(--bottom-nav-height) + var(--space-5) + env(safe-area-inset-bottom));
+  }
+}

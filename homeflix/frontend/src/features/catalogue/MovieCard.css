@@ -1,9 +1,35 @@
+/* Boîte de la vignette : toutes ont la hauteur de leur rangée, et la surbrillance l'englobe en entier. */
 .movie-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   width: 100%;
   max-width: 14rem;
+  padding: var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+/* Au clavier comme à la souris. Au toucher, pas de survol qui resterait collé. */
+.movie-card:has(:focus-visible) {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .movie-card:hover {
+    background: var(--color-surface);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* Repère de la carte agrandie, placée par-dessus la vignette. */
+.movie-card__body {
+  position: relative;
 }
 
 .movie-card__link {
@@ -20,11 +46,18 @@
   outline-offset: 2px;
 }
 
+/* Toujours deux lignes réservées : les informations et les boutons sont alignés d'une carte à l'autre. */
 .movie-card__title {
+  display: -webkit-box;
+  min-height: calc(2 * var(--text-base-lh));
   margin: 0;
+  overflow: hidden;
   font-size: var(--text-base);
   line-height: var(--text-base-lh);
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .movie-card__meta {
@@ -34,12 +67,10 @@
   line-height: var(--text-sm-lh);
 }
 
+/* Poussé en bas de la carte : les badges sont alignés même quand une carte voisine a une ligne de plus. */
 .movie-card__footer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  margin-top: auto;
 }
 
 /* Action propre à une liste (`action`) : marges latérales réduites, son libellé tient sur deux lignes sur une carte
@@ -68,7 +99,7 @@
 }
 
 .availability-badge--downloading {
-  color: var(--color-secondary-text);
+  color: var(--color-link);
 }
 
 .movie-card__progress {

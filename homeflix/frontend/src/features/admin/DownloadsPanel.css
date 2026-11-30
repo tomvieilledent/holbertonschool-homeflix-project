@@ -52,7 +52,7 @@
 }
 
 .download-state--downloading {
-  color: var(--color-secondary-text, var(--color-secondary));
+  color: var(--color-link);
 }
 
 .download-state--completed {

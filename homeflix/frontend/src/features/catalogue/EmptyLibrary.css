@@ -23,7 +23,3 @@
 .empty-library__step--done .empty-library__state {
   color: var(--color-success);
 }
-
-.empty-library .btn {
-  text-decoration: none;
-}

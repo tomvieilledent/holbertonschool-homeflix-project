@@ -8,5 +8,11 @@
     "vitest/no-identical-title": "error",
     "vitest/no-disabled-tests": "warn",
     "vitest/valid-expect": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/journeys/**"],
+      "rules": { "react/only-export-components": "off" }
+    }
+  ]
 }

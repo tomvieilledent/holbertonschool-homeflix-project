@@ -85,6 +85,7 @@ export default function LoginPage() {
         label="Identifiant"
         name="username"
         required
+        requiredMark={false}
         autoComplete="username"
         value={username}
         onChange={(event) => setUsername(event.target.value)}
@@ -95,6 +96,7 @@ export default function LoginPage() {
         name="password"
         type="password"
         required
+        requiredMark={false}
         autoComplete="current-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}

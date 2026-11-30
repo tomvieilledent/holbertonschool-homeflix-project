@@ -2,7 +2,8 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import rootsFixture from '@fixtures/library/media-roots.json'
-import AddRootModal, { validationMessage } from '@/features/admin/AddRootModal'
+import AddRootModal from '@/features/admin/AddRootModal'
+import { validationMessage } from '@/features/admin/validationMessage'
 import LibraryPage from '@/features/admin/LibraryPage'
 
 const json = (body, status = 200) =>

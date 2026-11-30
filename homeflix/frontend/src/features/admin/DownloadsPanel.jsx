@@ -3,20 +3,10 @@ import { Link } from 'react-router-dom'
 import Button from '@/components/Button'
 import ConfirmModal from '@/components/ConfirmModal'
 import DataTable from '@/components/DataTable'
+import { DOWNLOAD_STATES, isActiveDownload } from '@/features/admin/downloadStates'
+import { mediaPath } from '@/features/catalogue/paths'
 import { downloadFailureMessage } from '@/services/errorMessages'
 import '@/features/admin/DownloadsPanel.css'
-
-/** Les cinq états d'un téléchargement : texte, symbole (non coloré, pour ne pas dépendre de la seule couleur) et classe. */
-export const DOWNLOAD_STATES = {
-  QUEUED: { label: 'En file d’attente', glyph: '…' },
-  DOWNLOADING: { label: 'En cours', glyph: '↓' },
-  COMPLETED: { label: 'Terminé', glyph: '✓' },
-  FAILED: { label: 'Échoué', glyph: '!' },
-  CANCELLED: { label: 'Annulé', glyph: '–' },
-}
-
-/** Un téléchargement est actif tant qu'il est en file ou en cours : c'est ce qui justifie de le suivre. */
-export const isActiveDownload = (download) => download.state === 'QUEUED' || download.state === 'DOWNLOADING'
 
 const formatDate = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -77,7 +67,7 @@ export default function DownloadsPanel({ downloads, stalled, onResume, onCancel 
             </Button>
           )}
           {download.state === 'COMPLETED' && download.libraryMediaId && (
-            <Link to={`/media/${encodeURIComponent(download.libraryMediaId)}`} aria-label={`Voir dans la bibliothèque : ${download.title}`}>
+            <Link to={mediaPath(download.libraryMediaId)} aria-label={`Voir dans la bibliothèque : ${download.title}`}>
               Voir dans la bibliothèque
             </Link>
           )}

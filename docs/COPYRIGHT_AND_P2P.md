@@ -113,6 +113,8 @@ Avant un téléchargement, trois questions : **D'où vient ce fichier ? Quelle l
 
 Les fichiers sont **remuxés sans réencodage** (`ffmpeg -c copy -movflags +faststart`) pour placer leurs métadonnées au début : les flux vidéo et audio restent ceux de la source. Cette conclusion ne vaut que pour ces deux films.
 
+**Films supplémentaires** (`fetch-demo-media.sh --all`) : *Elephants Dream* (CC BY 2.5), *Tears of Steel* (CC BY 3.0, son converti en AAC) et *Caminandes : Gran Dillama* (CC BY 3.0). Leurs droits, attributions, modifications et preuves sont dans [`legal/DEMO_MEDIA.md`](legal/DEMO_MEDIA.md).
+
 Preuves, sources exactes, sommes SHA-256 et captures datées : [`legal/DEMO_MEDIA.md`](legal/DEMO_MEDIA.md) et [`legal/P2P_DEMO.md`](legal/P2P_DEMO.md).
 
 ## Pour aller plus loin

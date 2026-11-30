@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import Button from '@/components/Button'
 import ErrorState from '@/components/ErrorState'
 import Field from '@/components/Field'
 import Spinner from '@/components/Spinner'
 import { validateSetup } from '@/features/auth/setupValidation'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { createFirstAdmin, fetchSetupRequired } from '@/services/setup'
 
 const EMPTY = { setupToken: '', username: '', email: '', password: '', confirmation: '' }
@@ -16,27 +16,11 @@ const EMPTY = { setupToken: '', username: '', email: '', password: '', confirmat
  */
 export default function SetupPage() {
   const navigate = useNavigate()
-  const [required, setRequired] = useState(null) // null = vérification en cours
-  const [statusError, setStatusError] = useState(false)
+  const { data: required, error: statusError, reload } = useResource(fetchSetupRequired) // required null = vérification
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-
-  const checkStatus = (signal) => {
-    setStatusError(false)
-    fetchSetupRequired(signal)
-      .then(setRequired)
-      .catch((error) => {
-        if (!isAbortError(error)) setStatusError(true)
-      })
-  }
-
-  useEffect(() => {
-    const controller = new AbortController()
-    checkStatus(controller.signal)
-    return () => controller.abort()
-  }, [])
 
   const onChange = (event) => setValues((v) => ({ ...v, [event.target.name]: event.target.value }))
 
@@ -68,7 +52,7 @@ export default function SetupPage() {
   }
 
   if (statusError) {
-    return <ErrorState onRetry={() => checkStatus()} />
+    return <ErrorState onRetry={reload} />
   }
   if (required === null) {
     return <Spinner size="lg" label="Vérification de l’installation…" />

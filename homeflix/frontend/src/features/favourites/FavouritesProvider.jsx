@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useToast } from '@/components/toastContext'
 import { FavouritesContext } from '@/features/favourites/favouritesContext'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { addFavourite, listAllFavourites, removeFavourite } from '@/services/library'
 
 /** Remet `item` à sa place (`index`) dans la liste, sans doublon. */
@@ -21,8 +21,8 @@ function insertAt(list, item, index) {
  */
 export default function FavouritesProvider({ children }) {
   const toast = useToast()
-  const [status, setStatus] = useState('loading')
-  const [items, setItems] = useState([])
+  const { data: items, setData: setItems, loading, error, reload } = useResource(listAllFavourites, { initialData: [] })
+  const status = loading ? 'loading' : error ? 'error' : 'ready'
   const [pending, setPending] = useState(() => new Set())
   const itemsRef = useRef(items)
   const pendingRef = useRef(pending)
@@ -30,24 +30,6 @@ export default function FavouritesProvider({ children }) {
   useEffect(() => {
     itemsRef.current = items
   })
-
-  const load = useCallback((signal) => {
-    setStatus('loading')
-    listAllFavourites(signal)
-      .then((list) => {
-        setItems(list)
-        setStatus('ready')
-      })
-      .catch((error) => {
-        if (!isAbortError(error)) setStatus('error')
-      })
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
 
   const markPending = useCallback((mediaId, on) => {
     const next = new Set(pendingRef.current)
@@ -87,7 +69,7 @@ export default function FavouritesProvider({ children }) {
         markPending(id, false)
       }
     },
-    [markPending, toast],
+    [markPending, setItems, toast],
   )
 
   const value = useMemo(() => {
@@ -98,9 +80,9 @@ export default function FavouritesProvider({ children }) {
       isFavourite: (mediaId) => ids.has(mediaId),
       isPending: (mediaId) => pending.has(mediaId),
       toggle,
-      reload: () => load(),
+      reload,
     }
-  }, [status, items, pending, toggle, load])
+  }, [status, items, pending, toggle, reload])
 
   return <FavouritesContext.Provider value={value}>{children}</FavouritesContext.Provider>
 }

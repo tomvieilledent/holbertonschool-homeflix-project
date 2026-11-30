@@ -37,6 +37,7 @@ npm run build
 | --- | --- |
 | `/` | Accueil (catalogue) |
 | `/login` | Connexion |
+| `/cgu`, `/mentions-legales` | Informations légales (publiques, liées depuis le pied de page) |
 | `/profiles` | Choix du profil |
 | `/media/:mediaId` | Détail d'un média |
 | `/watch/:mediaId` | Lecteur |
@@ -57,8 +58,8 @@ Voir `.env.example`.
 
 Palette, typographie, espacements, rayons, ombres et focus sont des variables CSS dans `src/styles/tokens.css`. Les composants n'utilisent que ces variables, jamais de valeur en dur.
 
-- **Thème sombre** (par défaut) : `:root`. **Thème clair** : `<html data-theme="light">`.
-- Couleurs de marque : corail `#F68657` (principale), jaune orangé `#F6B352` (secondaire), anthracite `#383A3F` (surface) et `#1F2124` (fond).
+- **Thème sombre** (par défaut) : `:root`. **Thème clair** : `<html data-theme="light">`. Le bouton `ThemeToggle` de l'en-tête bascule de l'un à l'autre ; le choix est retenu dans `localStorage` (`services/theme.js`).
+- Couleurs de marque : orange `#F68657` (principale), anthracite `#383A3F` (surface) et `#1F2124` (fond).
 - Sur un bouton corail, le texte est `--color-on-primary` (`#1F2124`), jamais blanc (2,5:1).
 - En thème clair, le corail ne passe pas en texte sur blanc : les liens utilisent `--color-link` (`#B83E0E`).
 - Polices (chargées en local via `@fontsource-variable`) : Plus Jakarta Sans pour les titres (`--font-heading`), Roboto pour l'interface (`--font-ui`), Public Sans pour les textes longs et la navigation (`--font-text`, `--font-nav`).

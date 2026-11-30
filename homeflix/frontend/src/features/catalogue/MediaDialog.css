@@ -1,0 +1,33 @@
+.media-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.media-dialog > p {
+  margin: 0;
+}
+
+.media-dialog__still {
+  width: 100%;
+  max-height: 50vh;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+}
+
+.media-dialog__actions,
+.media-dialog__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.media-dialog__facts {
+  color: var(--color-text-muted);
+}
+
+.media-dialog__description {
+  white-space: pre-line; /* garde les retours à la ligne, sans interpréter de HTML */
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,113 @@
+.hero {
+  position: relative;
+  display: flex;
+  min-height: clamp(20rem, 40vw, 30rem);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.hero .hero__visual {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+
+/* L'affiche (2:3) reste entière, à droite : étirée sur toute la bannière, elle serait illisible. */
+.hero .still__poster {
+  right: var(--space-7);
+  left: auto;
+  width: auto;
+  max-width: 50%;
+}
+
+.hero__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  --hero-fade: min(16rem, 28vw);
+  width: min(100%, 56rem);
+  padding: var(--space-6) var(--hero-fade) var(--space-6) var(--space-6);
+  /* Voile à la couleur du fond, opaque à 85 % au moins sous tout le texte : lisible sur n'importe quelle image,
+     dans les deux thèmes. Il s'efface progressivement dans la marge de droite. */
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-bg) 92%, transparent),
+    color-mix(in srgb, var(--color-bg) 85%, transparent) calc(100% - var(--hero-fade)),
+    color-mix(in srgb, var(--color-bg) 45%, transparent) calc(100% - var(--hero-fade) / 2),
+    transparent
+  );
+}
+
+.hero__content > * {
+  margin: 0;
+}
+
+.hero__kicker {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  letter-spacing: var(--letter-spacing-caption);
+  text-transform: uppercase;
+}
+
+.hero__title {
+  font-size: var(--text-h1);
+  line-height: var(--text-h1-lh);
+  overflow-wrap: anywhere;
+}
+
+.hero__meta {
+  color: var(--color-text-muted);
+}
+
+/* Trois lignes au plus : le résumé complet est sur la fiche. */
+.hero__description {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Ordinateur et tablette : la bannière se détache de la page. */
+@media (min-width: 40.01rem) {
+  .hero {
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* Téléphone : l'image au-dessus (16:9), le texte en dessous, sans superposition. */
+@media (max-width: 40rem) {
+  .hero {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .hero .hero__visual {
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero .still__poster {
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hero__content {
+    width: 100%;
+    padding: var(--space-4);
+    background: none;
+  }
+}

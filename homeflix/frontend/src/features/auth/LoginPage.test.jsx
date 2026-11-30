@@ -53,6 +53,13 @@ describe('LoginPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 
+  it('présente les deux champs obligatoires sans astérisque', () => {
+    renderLogin()
+    expect(screen.getByLabelText('Identifiant')).toBeRequired()
+    expect(screen.getByLabelText('Mot de passe')).toBeRequired()
+    expect(screen.queryByText('*')).not.toBeInTheDocument()
+  })
+
   it('n’appelle pas le serveur si un champ est vide', async () => {
     const user = userEvent.setup()
     const { login } = renderLogin()

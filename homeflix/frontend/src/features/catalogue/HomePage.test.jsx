@@ -24,6 +24,8 @@ function serve({ homeBody = home, favourites = home.favourites, completed = [] }
   return async (url) => {
     const path = String(url)
     if (path.endsWith('/progress')) return noContent()
+    // L'image de « À la une » n'est pas le sujet ici : sans ticket, la bannière garde l'affiche (voir `HeroBanner`).
+    if (path.endsWith('/stream-ticket')) return json({ code: 'MEDIA_FILE_MISSING' }, 404)
     if (path.includes('/me/completed')) {
       if (completed === null) throw new TypeError('network')
       return json(mediaPage(completed))
@@ -74,6 +76,15 @@ describe('HomePage', () => {
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toContain('/api/library/v1/home')
   })
 
+  it('met un film disponible « À la une », avant les rangées', async () => {
+    renderHome()
+    const hero = await screen.findByRole('region', { name: /^À la une / })
+    const title = within(hero).getByRole('heading', { level: 2 }).textContent
+    const films = [...home.recentlyAdded, ...home.categories.flatMap((category) => category.items)]
+    expect(films.concat(home.continueWatching.map((entry) => entry.media)).map((media) => media.title)).toContain(title)
+    expect(screen.getAllByRole('region')[0]).toBe(hero)
+  })
+
   it('remplit chaque rangée avec les films de la réponse', async () => {
     renderHome()
     await screen.findByRole('region', { name: 'Ma liste' })
@@ -93,6 +104,7 @@ describe('HomePage', () => {
     fetchMock.mockImplementation(serve({ homeBody: homeEmpty, favourites: [] }))
     renderHome()
     expect(await screen.findByRole('heading', { name: 'Aucun film pour le moment' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /^À la une/ })).not.toBeInTheDocument()
   })
 
   it('masque les rangées vides et explique « Ma liste » vide', async () => {

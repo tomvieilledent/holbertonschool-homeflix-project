@@ -15,6 +15,7 @@ import {
   openApp,
   openDetail,
   pauseAt,
+  profileMenu,
   requestsTo,
   server,
   signIn,
@@ -76,7 +77,7 @@ describe('connexion', () => {
     await signInAs(actor)
     await screen.findByRole('region', { name: 'Continuer à regarder' })
 
-    await actor.click(screen.getByRole('button', { name: /famille/ }))
+    await actor.click(await profileMenu())
     await actor.click(screen.getByRole('button', { name: 'Se déconnecter' }))
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Continuer à regarder' })).not.toBeInTheDocument())
     await waitFor(() => expect(requestsTo(/POST .*\/auth\/logout/)).toHaveLength(1))
@@ -196,12 +197,16 @@ describe('sélection de profil', () => {
 })
 
 describe('lecteur et progression', () => {
+  const ticketRequests = () => requestsTo(/POST .*\/media\/.*\/stream-ticket/).length
+  let ticketsBeforePlay // l'accueil en demande aussi un, pour « À la une »
+
   /** Du catalogue à la page de lecture d'un film. */
   async function startPlaying(actor, title = FILM) {
     await goTo(actor, 'Catalogue')
     await actor.type(await screen.findByLabelText('Rechercher un titre'), title.slice(0, 6))
     await screen.findByRole('heading', { level: 3, name: title })
     await openDetail(actor, title)
+    ticketsBeforePlay = ticketRequests()
     await actor.click(await screen.findByRole('link', { name: 'Lecture' }))
     return loadVideo(FILM_DURATION)
   }
@@ -211,7 +216,7 @@ describe('lecteur et progression', () => {
     const first = openApp('/')
     await signInAs(actor)
     const video = await startPlaying(actor)
-    expect(requestsTo(/POST .*\/media\/.*\/stream-ticket/)).toHaveLength(1)
+    expect(ticketRequests() - ticketsBeforePlay).toBe(1)
     expect(video.currentTime).toBe(0)
 
     pauseAt(video, 245)
@@ -308,7 +313,7 @@ describe('lecteur et progression', () => {
     openApp('/')
     await signInAs(actor)
     const row = await screen.findByRole('region', { name: 'Continuer à regarder' })
-    await actor.click(within(row).getByRole('link', { name: new RegExp(CONTINUE_FILM) }))
+    await actor.click(within(row).getByRole('link', { name: new RegExp(`^${CONTINUE_FILM}`) }))
     await actor.click(await screen.findByRole('link', { name: 'Reprendre à 3:32' }))
 
     const video = await loadVideo(FILM_DURATION)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import Button from '@/components/Button'
 import ConfirmModal from '@/components/ConfirmModal'
@@ -10,8 +10,8 @@ import Skeleton from '@/components/Skeleton'
 import CreateAccountModal from '@/features/admin/CreateAccountModal'
 import ResetPasswordModal from '@/features/admin/ResetPasswordModal'
 import { useAuth } from '@/features/auth/authContext'
-import { pageFromParams } from '@/features/catalogue/CataloguePage'
-import { isAbortError } from '@/services/api'
+import { pageFromParams } from '@/features/catalogue/catalogueParams'
+import useResource from '@/hooks/useResource'
 import { createAccount, deleteAccount, listAccounts, resetPassword, updateAccount } from '@/services/accounts'
 import '@/features/admin/AccountsPage.css'
 
@@ -44,30 +44,12 @@ export default function AccountsPage() {
   const { account: me } = useAuth()
   const [params] = useSearchParams()
   const page = pageFromParams(params)
-  const [data, setData] = useState(null) // null = chargement
-  const [error, setError] = useState(null)
+  const fetchAccounts = useCallback((signal) => listAccounts({ page: page - 1, size: PAGE_SIZE }, signal), [page])
+  const { data, error, reload } = useResource(fetchAccounts) // data null = chargement
   const [dialog, setDialog] = useState(null) // { type: 'create' | 'reset' | 'toggle' | 'role' | 'delete', account? }
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
   const [busyId, setBusyId] = useState(null)
-
-  const load = useCallback(
-    (signal) => {
-      setError(null)
-      listAccounts({ page: page - 1, size: PAGE_SIZE }, signal)
-        .then(setData)
-        .catch((failure) => {
-          if (!isAbortError(failure)) setError(failure)
-        })
-    },
-    [page],
-  )
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
 
   const close = () => setDialog(null)
   /** Lance l'action ; en cas de succès, ferme la modale, annonce le résultat et recharge la page. */
@@ -76,7 +58,7 @@ export default function AccountsPage() {
     setDialog(null)
     setActionError('')
     setNotice(message)
-    load()
+    reload()
   }
 
   /** Activation directe (non destructive) : pas de confirmation. */
@@ -86,7 +68,7 @@ export default function AccountsPage() {
     try {
       await updateAccount(account.id, { enabled: true })
       setNotice(`Compte « ${account.username} » activé.`)
-      load()
+      reload()
     } catch (failure) {
       setActionError(failure.message)
     } finally {
@@ -94,7 +76,7 @@ export default function AccountsPage() {
     }
   }
 
-  if (error) return <ErrorState description={error.message} onRetry={() => load()} />
+  if (error) return <ErrorState description={error.message} onRetry={reload} />
   if (data === null) {
     return (
       <section>

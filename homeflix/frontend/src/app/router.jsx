@@ -11,6 +11,8 @@ import LoginPage from '@/features/auth/LoginPage'
 import ManageProfilesPage from '@/features/auth/ManageProfilesPage'
 import ProfilesPage from '@/features/auth/ProfilesPage'
 import MyListPage from '@/features/favourites/MyListPage'
+import LegalNoticePage from '@/features/legal/LegalNoticePage'
+import TermsPage from '@/features/legal/TermsPage'
 import { PASSWORD_PATH } from '@/features/auth/redirect'
 import RequireAuth from '@/features/auth/RequireAuth'
 import RequireProfile from '@/features/auth/RequireProfile'
@@ -48,6 +50,8 @@ export const routes = [
             ),
           },
           { path: '/setup', handle: { title: 'Première configuration' }, element: <SetupPage /> },
+          { path: '/cgu', handle: { title: 'Conditions d’utilisation' }, element: <TermsPage /> },
+          { path: '/mentions-legales', handle: { title: 'Mentions légales' }, element: <LegalNoticePage /> },
           {
             element: <RequireAuth />,
             children: [

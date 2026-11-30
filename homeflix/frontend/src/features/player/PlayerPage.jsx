@@ -4,10 +4,11 @@ import Button from '@/components/Button'
 import ErrorState from '@/components/ErrorState'
 import Spinner from '@/components/Spinner'
 import { playAction } from '@/features/catalogue/format'
+import { mediaPath } from '@/features/catalogue/paths'
 import { resolvePlaybackFailure } from '@/features/player/playbackErrors'
 import useProgressSaver from '@/features/player/useProgressSaver'
 import VideoPlayer from '@/features/player/VideoPlayer'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { getProgress, resetProgress } from '@/services/library'
 import { diagnoseStream, getStreamTicket } from '@/services/streaming'
 
@@ -20,52 +21,35 @@ import { diagnoseStream, getStreamTicket } from '@/services/streaming'
  * reprise à la même position ; sinon un message clair (fichier manquant, accès refusé, format non supporté,
  * connexion perdue…).
  */
-export default function PlayerPage() {
-  const { mediaId } = useParams()
-  const [ticket, setTicket] = useState(null) // null = chargement
-  const [resumeKnown, setResumeKnown] = useState(false)
+function Playback({ mediaId }) {
+  // Position de reprise : inconnue (progression illisible), la lecture part du début.
+  const fetchStartAt = useCallback(
+    (signal) => getProgress(mediaId, signal).then((progress) => playAction(progress).startAt, () => 0),
+    [mediaId],
+  )
+  const fetchTicket = useCallback((signal) => getStreamTicket(mediaId, signal), [mediaId])
+  const startAt = useResource(fetchStartAt, { keepData: false })
+  const ticket = useResource(fetchTicket, { keepData: false }) // data null = chargement
+  const [playbackError, setPlaybackError] = useState('')
   const [playerKey, setPlayerKey] = useState(0)
-  const [error, setError] = useState('')
-  const resumeAt = useRef(0)
   const refreshes = useRef(0)
   const diagnosing = useRef(null) // AbortController du diagnostic en cours
   const { track, discard } = useProgressSaver(mediaId)
+  const error = playbackError || ticket.error?.message || ''
+  const ready = ticket.data !== null && !startAt.loading
 
-  const load = useCallback(
-    (signal) => {
-      setError('')
-      setTicket(null)
-      getStreamTicket(mediaId, signal)
-        .then(setTicket)
-        .catch((failure) => {
-          if (!isAbortError(failure)) setError(failure.message)
-        })
-    },
-    [mediaId],
-  )
+  useEffect(() => () => diagnosing.current?.abort(), [])
 
-  useEffect(() => {
-    refreshes.current = 0
-    const controller = new AbortController()
-    setResumeKnown(false)
-    getProgress(mediaId, controller.signal)
-      .then((progress) => playAction(progress).startAt, () => 0)
-      .then((seconds) => {
-        if (controller.signal.aborted) return
-        resumeAt.current = seconds
-        setResumeKnown(true)
-      })
-    load(controller.signal)
-    return () => {
-      controller.abort()
-      diagnosing.current?.abort()
-    }
-  }, [load, mediaId])
+  /** Demande un nouveau ticket : le lecteur se recharge à la position de reprise. */
+  const load = () => {
+    setPlaybackError('')
+    ticket.reload()
+  }
 
   const restart = () => {
     discard() // la position en attente ne doit pas repartir après la réinitialisation
     resetProgress(mediaId).catch(() => {}) // au mieux : les prochaines sauvegardes écraseront l'ancienne position
-    resumeAt.current = 0
+    startAt.setData(0)
     refreshes.current = 0
     setPlayerKey((key) => key + 1)
   }
@@ -74,10 +58,10 @@ export default function PlayerPage() {
     if (diagnosing.current) return // un diagnostic est déjà en cours pour cet échec
     const controller = new AbortController()
     diagnosing.current = controller
-    resumeAt.current = currentTime // la reprise (nouveau ticket ou « Réessayer ») repart d'ici
+    startAt.setData(currentTime) // la reprise (nouveau ticket ou « Réessayer ») repart d'ici
     let failure
     try {
-      failure = await diagnoseStream(ticket.url, controller.signal)
+      failure = await diagnoseStream(ticket.data.url, controller.signal)
     } catch {
       return // page quittée pendant le diagnostic
     } finally {
@@ -92,8 +76,7 @@ export default function PlayerPage() {
       refreshes.current += 1
       load()
     } else if (result.type === 'error') {
-      setTicket(null)
-      setError(result.message)
+      setPlaybackError(result.message)
     }
   }
 
@@ -103,7 +86,7 @@ export default function PlayerPage() {
   }
 
   const back = (
-    <Link className="touch-link" to={`/media/${encodeURIComponent(mediaId)}`}>
+    <Link className="touch-link" to={mediaPath(mediaId)}>
       Retour à la fiche
     </Link>
   )
@@ -115,14 +98,14 @@ export default function PlayerPage() {
         {back}
       </ErrorState>
     )
-  } else if (ticket === null || !resumeKnown) {
+  } else if (!ready) {
     content = <Spinner size="lg" label="Préparation de la lecture…" />
   } else {
     content = (
       <VideoPlayer
         key={playerKey}
-        src={ticket.url}
-        startAt={resumeAt.current}
+        src={ticket.data.url}
+        startAt={startAt.data}
         onError={onPlaybackError}
         onProgress={track}
         onReady={() => {
@@ -138,7 +121,7 @@ export default function PlayerPage() {
       {!error && (
         <p className="player-page__bar">
           {back}
-          {ticket !== null && resumeKnown && (
+          {ready && (
             <Button variant="secondary" onClick={restart}>
               Recommencer
             </Button>
@@ -148,4 +131,9 @@ export default function PlayerPage() {
       {content}
     </section>
   )
+}
+
+export default function PlayerPage() {
+  const { mediaId } = useParams()
+  return <Playback key={mediaId} mediaId={mediaId} /> // chaque film repart d'un état vierge
 }

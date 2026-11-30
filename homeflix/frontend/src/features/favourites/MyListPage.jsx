@@ -23,7 +23,7 @@ export default function MyListPage() {
     content = (
       <EmptyState
         title="Votre liste est vide"
-        description="Ajoutez des films avec le bouton « Ma liste » d’une carte ou d’une fiche : ils apparaîtront ici."
+        description="Ajoutez des films avec « Ajouter à ma liste », depuis leur vignette ou leur fiche : ils apparaîtront ici."
       >
         <Link className="btn btn--primary" to="/catalogue">
           Parcourir le catalogue

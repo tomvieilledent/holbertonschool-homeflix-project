@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import Button from '@/components/Button'
 import ErrorState from '@/components/ErrorState'
 import { useToast } from '@/components/toastContext'
 import MediaRow from '@/features/catalogue/MediaRow'
 import FavouriteCard from '@/features/favourites/FavouriteCard'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { listAllCompleted, resetProgress } from '@/services/library'
 
 /**
@@ -14,24 +14,8 @@ import { listAllCompleted, resetProgress } from '@/services/library'
  */
 export default function CompletedRow() {
   const toast = useToast()
-  const [items, setItems] = useState([])
-  const [failure, setFailure] = useState(null)
+  const { data: items, error: failure, reload, setData: setItems } = useResource(listAllCompleted, { initialData: [] })
   const [resetting, setResetting] = useState(() => new Set())
-
-  const load = useCallback((signal) => {
-    setFailure(null)
-    listAllCompleted(signal)
-      .then(setItems)
-      .catch((error) => {
-        if (!isAbortError(error)) setFailure(error)
-      })
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
 
   const markResetting = (mediaId, on) =>
     setResetting((current) => {
@@ -55,7 +39,7 @@ export default function CompletedRow() {
   }
 
   if (failure) {
-    return <ErrorState title="Titres terminés indisponibles" description={failure.message} onRetry={() => load()} />
+    return <ErrorState title="Titres terminés indisponibles" description={failure.message} onRetry={reload} />
   }
   if (items.length === 0) return null
 

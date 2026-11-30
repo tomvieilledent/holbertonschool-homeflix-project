@@ -2,7 +2,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import DownloadsPanel, { DOWNLOAD_STATES, isActiveDownload } from '@/features/admin/DownloadsPanel'
+import DownloadsPanel from '@/features/admin/DownloadsPanel'
+import { DOWNLOAD_STATES, isActiveDownload } from '@/features/admin/downloadStates'
 import { ApiError } from '@/services/apiError'
 
 const download = (id, title, state, overrides = {}) => ({

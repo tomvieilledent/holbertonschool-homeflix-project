@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import ErrorState from '@/components/ErrorState'
 import Skeleton from '@/components/Skeleton'
 import CompletedRow from '@/features/catalogue/CompletedRow'
 import EmptyLibrary from '@/features/catalogue/EmptyLibrary'
+import { pickFeatured } from '@/features/catalogue/featured'
+import HeroBanner from '@/features/catalogue/HeroBanner'
 import MediaRow from '@/features/catalogue/MediaRow'
 import FavouriteCard from '@/features/favourites/FavouriteCard'
 import { useFavourites } from '@/features/favourites/favouritesContext'
 import '@/features/catalogue/HomePage.css'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { getHome } from '@/services/library'
 
 const isEmpty = (home) =>
@@ -19,7 +21,7 @@ const isEmpty = (home) =>
 function HomeSkeleton() {
   return (
     <div className="home__skeleton">
-      <Skeleton variant="rect" width="100%" height={24} label="Chargement de l’accueil" />
+      <Skeleton variant="rect" width="100%" height={320} label="Chargement de l’accueil" />
       {[0, 1, 2].map((row) => (
         <div key={row} className="home__skeleton-row">
           {[0, 1, 2, 3, 4].map((card) => (
@@ -33,28 +35,14 @@ function HomeSkeleton() {
 
 /** Sections de l'accueil : chargement, erreur, bibliothèque vide ou les rangées. */
 function HomeSections() {
-  const [home, setHome] = useState(null) // null = chargement
-  const [error, setError] = useState(null)
+  const { data: home, error, reload } = useResource(getHome) // home null = chargement
   const favourites = useFavourites()
-
-  const load = useCallback((signal) => {
-    setError(null)
-    getHome(signal)
-      .then(setHome)
-      .catch((failure) => {
-        if (!isAbortError(failure)) setError(failure)
-      })
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
+  // Tiré une fois par chargement : le film ne change pas quand « Ma liste » se met à jour.
+  const featured = useMemo(() => home && pickFeatured(home), [home])
 
   const card = (media, extra) => <FavouriteCard key={media.id} media={media} {...extra} />
 
-  if (error) return <ErrorState description={error.message} onRetry={() => load()} />
+  if (error) return <ErrorState description={error.message} onRetry={reload} />
   if (home === null) return <HomeSkeleton />
   if (isEmpty(home)) {
     // Un catalogue sans film disponible peut garder des titres terminés : ils restent visibles.
@@ -68,6 +56,7 @@ function HomeSections() {
 
   return (
     <div className="home">
+      {featured && <HeroBanner {...featured} />}
       {home.continueWatching.length > 0 && (
         <MediaRow title="Continuer à regarder">
           {home.continueWatching.map(({ media, progress }) => card(media, { progress }))}
@@ -87,7 +76,7 @@ function HomeSections() {
         ) : (
           <section className="home__hint" aria-labelledby="home-favourites-title">
             <h2 id="home-favourites-title">Ma liste</h2>
-            <p>Votre liste est vide. Ajoutez des films avec le bouton « Ma liste » d’une carte.</p>
+            <p>Votre liste est vide. Ajoutez des films depuis leur vignette ou leur fiche.</p>
           </section>
         ))}
       <CompletedRow />
@@ -96,11 +85,11 @@ function HomeSections() {
 }
 
 /**
- * Accueil du profil actif (`GET /home`) : continuer à regarder, ajoutés récemment, catégories,
- * « Ma liste » (celle du magasin partagé `useFavourites`, donc à jour quand on ajoute ou retire un film) et les
- * titres terminés (`CompletedRow`). Une rangée vide est masquée, sauf « Ma liste » qui explique comment la remplir ;
- * si le catalogue est vide, `EmptyLibrary` dit quoi faire selon le rôle. Le titre de page est présent dans tous les
- * états.
+ * Accueil du profil actif (`GET /home`) : un film « À la une » tiré au hasard (`HeroBanner`), continuer à regarder,
+ * ajoutés récemment, catégories, « Ma liste » (celle du magasin partagé `useFavourites`, donc à jour quand on ajoute
+ * ou retire un film) et les titres terminés (`CompletedRow`). Une rangée vide est masquée, sauf « Ma liste » qui
+ * explique comment la remplir ; si le catalogue est vide, `EmptyLibrary` dit quoi faire selon le rôle. Le titre de
+ * page est présent dans tous les états.
  */
 export default function HomePage() {
   return (

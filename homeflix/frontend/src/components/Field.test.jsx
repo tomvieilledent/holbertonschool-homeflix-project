@@ -34,6 +34,12 @@ describe('Field', () => {
     expect(input).toBeRequired()
   })
 
+  it('requiredMark à false : champ toujours obligatoire, sans astérisque', () => {
+    render(<Field label="Nom" required requiredMark={false} />)
+    expect(screen.getByLabelText('Nom')).toBeRequired()
+    expect(screen.queryByText('*')).not.toBeInTheDocument()
+  })
+
   it('multiline : une zone de texte avec les mêmes label, aide et erreur', async () => {
     const user = userEvent.setup()
     render(<Field label="Description" multiline rows={4} hint="2000 caractères maximum." error="Trop longue." />)

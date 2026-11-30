@@ -1,0 +1,172 @@
+/* Téléphone : pas de carte agrandie, toucher la vignette mène à la fiche. */
+.card-preview {
+  display: none;
+}
+
+@media (min-width: 37.5rem) and (min-height: 30rem) {
+  /* Fermée : présente pour le clavier et les lecteurs d'écran, sans rien afficher ni élargir la page. */
+  .card-preview {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .card-preview--open {
+    top: 40%;
+    z-index: 30;
+    width: 20rem;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    animation: card-preview-in 0.2s ease-out both;
+  }
+
+  .card-preview--center {
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .card-preview--start {
+    left: 0;
+    transform: translateY(-50%);
+  }
+
+  .card-preview--end {
+    right: 0;
+    transform: translateY(-50%);
+  }
+}
+
+/* `scale` se combine avec `transform`, qui place la carte. */
+@keyframes card-preview-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+.card-preview__visual {
+  position: relative;
+  display: block;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.card-preview__still {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+/* Le haut de l'affiche (les visages) reste visible tant que l'image du film n'est pas prête. */
+.card-preview__still .still__poster {
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.card-preview__title {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--space-5) var(--space-3) var(--space-2);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--color-surface) 92%, transparent) 70%);
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.card-preview__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.card-preview__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* La flèche « Plus d'infos » reste à droite. */
+.card-preview__more {
+  margin-left: auto;
+}
+
+.round-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.round-button--play {
+  background: var(--color-text);
+  color: var(--color-bg);
+  border-color: var(--color-text);
+}
+
+.round-button--play .icon {
+  fill: currentColor;
+}
+
+.round-button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.round-button--play[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .round-button:hover {
+    border-color: var(--color-text);
+  }
+
+  .round-button--play:hover {
+    filter: brightness(0.9);
+  }
+}
+
+.card-preview__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.card-preview__genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.card-preview__genres li + li::before {
+  margin-right: var(--space-2);
+  color: var(--color-text-muted);
+  content: '•';
+  content: '•' / ''; /* séparateur décoratif (navigateurs qui le comprennent) */
+}

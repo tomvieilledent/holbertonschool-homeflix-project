@@ -9,9 +9,23 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
+html {
   background: var(--color-bg);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  /* Un seul dégradé continu, du fond de la charte vers un tiers d'orange. Le contenu reste sous la teinte
+     `bg-glow`, où tous les textes gardent leur contraste ; seul le pied de page descend jusqu'à `bg-end`. */
+  background: linear-gradient(
+    to bottom,
+    var(--color-bg),
+    color-mix(in srgb, var(--color-bg-glow) 40%, var(--color-bg)) 45%,
+    var(--color-bg-glow) calc(100% - 12rem),
+    var(--color-bg-end)
+  );
   color: var(--color-text);
   font: var(--font-weight-regular) var(--text-base) / var(--text-base-lh) var(--font-text);
   -webkit-font-smoothing: antialiased;

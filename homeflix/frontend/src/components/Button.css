@@ -6,11 +6,16 @@
   min-height: 2.75rem;
   padding: var(--space-3) var(--space-5);
   border: 2px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-base);
   line-height: var(--text-base-lh);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
+}
+
+/* Un lien présenté comme un bouton n'est pas souligné. */
+a.btn {
+  text-decoration: none;
 }
 
 .btn--primary {

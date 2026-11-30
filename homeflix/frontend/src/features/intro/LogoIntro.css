@@ -23,7 +23,7 @@
   width: 20px;
   height: 20px;
   margin: -10px 0 0 -10px;
-  border: 2px solid rgb(246 179 82 / 35%);
+  border: 2px solid rgb(246 134 87 / 35%);
   border-radius: 50%;
   background: radial-gradient(circle, transparent 55%, rgb(56 58 63 / 90%) 70%, transparent 72%);
 }
@@ -112,6 +112,6 @@
 }
 
 .logo-intro__skip:focus-visible {
-  outline: 2px solid #f6b352;
+  outline: 2px solid #f68657;
   outline-offset: 2px;
 }

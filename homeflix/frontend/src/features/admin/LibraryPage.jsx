@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import Button from '@/components/Button'
 import ConfirmModal from '@/components/ConfirmModal'
 import EmptyState from '@/components/EmptyState'
@@ -6,7 +6,7 @@ import ErrorState from '@/components/ErrorState'
 import Skeleton from '@/components/Skeleton'
 import AddRootModal from '@/features/admin/AddRootModal'
 import IndexingPanel from '@/features/admin/IndexingPanel'
-import { isAbortError } from '@/services/api'
+import useResource from '@/hooks/useResource'
 import { addMediaRoot, deleteMediaRoot, listMediaRoots } from '@/services/library'
 import '@/features/admin/LibraryPage.css'
 
@@ -31,25 +31,9 @@ function RootsSkeleton() {
  * aucun fichier n'est supprimé.
  */
 export default function LibraryPage() {
-  const [roots, setRoots] = useState(null) // null = chargement
-  const [error, setError] = useState(null)
+  const { data: roots, error, reload } = useResource(listMediaRoots) // roots null = chargement
   const [dialog, setDialog] = useState(null) // { type: 'add' } | { type: 'delete', root }
   const [notice, setNotice] = useState('')
-
-  const load = useCallback((signal) => {
-    setError(null)
-    listMediaRoots(signal)
-      .then(setRoots)
-      .catch((failure) => {
-        if (!isAbortError(failure)) setError(failure)
-      })
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
 
   const close = () => setDialog(null)
   /** Lance l'action ; en cas de succès, ferme la modale, annonce le résultat et recharge la liste. */
@@ -57,10 +41,10 @@ export default function LibraryPage() {
     await action()
     setDialog(null)
     setNotice(message)
-    load()
+    reload()
   }
 
-  if (error) return <ErrorState description={error.message} onRetry={() => load()} />
+  if (error) return <ErrorState description={error.message} onRetry={reload} />
 
   const target = dialog?.root
   return (

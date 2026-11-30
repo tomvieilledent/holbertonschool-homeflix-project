@@ -48,6 +48,13 @@ describe('VideoPlayer', () => {
     expect(player()).toHaveAccessibleDescription(/espace ou K/)
   })
 
+  it('demande au navigateur de démarrer la lecture d’elle-même, avec le son', () => {
+    render(<VideoPlayer src="/flux?t=x" />)
+    expect(videoElement()).toHaveAttribute('autoplay')
+    expect(videoElement().muted).toBe(false)
+    expect(screen.getByRole('button', { name: 'Lire' })).toBeInTheDocument() // tant que le navigateur n'a pas démarré
+  })
+
   it('charge le flux fourni et annonce le chargement', () => {
     render(<VideoPlayer src="/api/library/v1/stream/m1?t=abc" />)
     expect(videoElement()).toHaveAttribute('src', '/api/library/v1/stream/m1?t=abc')

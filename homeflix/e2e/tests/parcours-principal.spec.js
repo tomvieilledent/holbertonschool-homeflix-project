@@ -21,11 +21,10 @@ async function openFilm(page, search) {
   await expect(page.getByRole('heading', { level: 1 })).toContainText(new RegExp(search, 'i'))
 }
 
-/** Bouton « Lecture » de la fiche, puis lecture lancée dans le lecteur. */
+/** Bouton « Lecture » de la fiche : la lecture démarre d'elle-même dans le lecteur. */
 async function startPlayback(page) {
   await page.locator('.detail__actions a.btn--primary').click()
   await expect(page).toHaveURL(/\/watch\//)
-  await page.getByRole('button', { name: 'Lire' }).click()
   await expect.poll(() => page.locator('video').evaluate((v) => v.currentTime), { timeout: 30_000 }).toBeGreaterThan(1)
 }
 
@@ -53,7 +52,7 @@ test.describe('parcours principal', () => {
     await expect(page.getByRole('button', { name: 'Dans ma liste' })).toBeVisible()
 
     // Bob, sur le même compte, ne voit pas la liste d'Alice.
-    await page.getByRole('button', { name: user.username }).click()
+    await page.getByRole('button', { name: /^Menu du profil/ }).click()
     await page.getByRole('link', { name: 'Changer de profil' }).click()
     await page.getByRole('button', { name: 'Bob' }).click()
     await openFilm(page, 'sintel')

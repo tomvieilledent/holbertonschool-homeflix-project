@@ -21,7 +21,6 @@ Le logo associe un « H » formé de deux barres verticales et un bouton lecture
 | Rôle | Token | Hex |
 | --- | --- | --- |
 | Principale | `--color-primary` | `#F68657` |
-| Secondaire | `--color-secondary` | `#F6B352` |
 | Surface | `--color-surface` | `#383A3F` |
 | Fond | `--color-bg` | `#1F2124` |
 

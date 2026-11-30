@@ -53,10 +53,6 @@
   gap: var(--space-3);
 }
 
-.detail__actions .btn {
-  text-decoration: none;
-}
-
 .detail__unplayable {
   margin: 0;
   max-width: 45ch;
@@ -73,5 +69,48 @@
 
   .detail__poster {
     max-width: 12rem;
+  }
+}
+
+/* Téléphone en portrait : l'affiche en haut, d'un bord à l'autre, sur un tiers de l'écran ; les informations en
+   dessous. « Retour au catalogue » reste premier dans la page et se pose sur l'image. */
+@media (max-width: 34.99rem) {
+  .detail {
+    position: relative;
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+  }
+
+  .detail > p:first-child {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 1;
+  }
+
+  .detail > p:first-child .touch-link {
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+  }
+
+  /* La fiche seulement : le squelette de chargement garde sa mise en page. */
+  .detail .detail__poster {
+    max-width: none;
+  }
+
+  .detail .poster {
+    height: 33.333vh;
+    height: 33.333dvh;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
+  /* Le haut de l'affiche (les visages) reste visible quand elle est rognée. */
+  .detail .poster img {
+    object-position: center 20%;
+  }
+
+  .detail .detail__info {
+    padding-inline: var(--space-4);
   }
 }

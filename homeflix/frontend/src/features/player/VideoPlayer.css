@@ -27,11 +27,21 @@
 
 .player__stage {
   position: relative;
+  /* Largeur imposée : sinon, quand max-height s'applique, Firefox et Safari rétrécissent aussi la largeur et collent l'image à gauche. */
+  width: 100%;
   flex: 1;
   min-height: 0;
-  max-height: max(10rem, calc(100dvh - 6rem)); /* écran bas (téléphone en paysage) : image et contrôles visibles */
+  max-height: max(10rem, calc(100dvh - 7rem)); /* écran bas (téléphone en paysage) : image et contrôles visibles */
   aspect-ratio: 16 / 9;
   background: #000;
+}
+
+/* Écran assez haut : l'en-tête, la barre « Retour à la fiche » et les contrôles restent visibles avec l'image, sans
+   défiler. */
+@media (min-height: 40rem) {
+  .player__stage {
+    max-height: calc(100dvh - 18rem);
+  }
 }
 
 .player--fullscreen .player__stage {
@@ -69,6 +79,14 @@
 .player__controls .btn {
   min-width: 2.75rem;
   padding-inline: var(--space-3);
+}
+
+/* Plein écran : deux fois la taille des autres commandes (bouton et pictogramme). */
+.player__controls .btn.player__fullscreen {
+  min-width: 5.5rem;
+  min-height: 5.5rem;
+  font-size: 2rem;
+  line-height: 1;
 }
 
 .player__time {

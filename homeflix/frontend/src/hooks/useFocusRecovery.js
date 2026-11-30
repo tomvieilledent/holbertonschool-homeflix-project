@@ -51,6 +51,11 @@ export default function useFocusRecovery(pathname) {
     if (previous.current === pathname) return
     previous.current = pathname
     last.current = null
-    if (focusLost()) document.querySelector('main')?.focus()
+    const main = document.querySelector('main')
+    if (!focusLost() || !main) return
+    // La nouvelle page s'affiche depuis le haut : sans `preventScroll`, le navigateur ferait défiler jusqu'au contenu
+    // et cacherait l'en-tête (navigation, thème, menu du compte).
+    document.documentElement.scrollTop = 0
+    main.focus({ preventScroll: true })
   }, [pathname])
 }
